@@ -1,37 +1,98 @@
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: prometheus-data
+  namespace: monitoring
+  labels:
+    app.kubernetes.io/name: prometheus
+spec:
+  accessModes:
+    - ReadWriteOnce
+  # Uses the cluster's default StorageClass. Set storageClassName if needed.
+  resources:
+    requests:
+      storage: 20Gi
+---
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: prometheus-deployment
+  name: prometheus
   namespace: monitoring
   labels:
-    app: prometheus-server
+    app.kubernetes.io/name: prometheus
 spec:
   replicas: 1
+  # A single replica owns the RWO volume; Recreate avoids two pods fighting
+  # over the TSDB lock during a rollout.
+  strategy:
+    type: Recreate
   selector:
     matchLabels:
-      app: prometheus-server
+      app.kubernetes.io/name: prometheus
   template:
     metadata:
       labels:
-        app: prometheus-server
+        app.kubernetes.io/name: prometheus
     spec:
+      serviceAccountName: prometheus
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65534
+        runAsGroup: 65534
+        fsGroup: 65534
+        seccompProfile:
+          type: RuntimeDefault
       containers:
         - name: prometheus
-          image: prom/prometheus:v2.22.2
+          image: quay.io/prometheus/prometheus:v3.17.0
           args:
-            - "--config.file=/etc/prometheus/prometheus.yml"
-            - "--storage.tsdb.path=/prometheus/"
+            - --config.file=/etc/prometheus/prometheus.yml
+            - --storage.tsdb.path=/prometheus
+            - --storage.tsdb.retention.time=15d
+            - --web.enable-lifecycle
           ports:
-            - containerPort: 9090
+            - name: http
+              containerPort: 9090
+          readinessProbe:
+            httpGet:
+              path: /-/ready
+              port: http
+            initialDelaySeconds: 10
+            periodSeconds: 10
+            timeoutSeconds: 5
+          livenessProbe:
+            httpGet:
+              path: /-/healthy
+              port: http
+            initialDelaySeconds: 30
+            periodSeconds: 15
+            timeoutSeconds: 5
+            failureThreshold: 6
+          resources:
+            requests:
+              cpu: 250m
+              memory: 512Mi
+            limits:
+              memory: 2Gi
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
           volumeMounts:
-            - name: prometheus-config-volume
-              mountPath: /etc/prometheus/
-            - name: prometheus-storage-volume
-              mountPath: /prometheus/       
+            - name: config
+              mountPath: /etc/prometheus
+              readOnly: true
+            - name: data
+              mountPath: /prometheus
       volumes:
-        - name: prometheus-config-volume
+        - name: config
           configMap:
-            defaultMode: 420
             name: prometheus-server-conf
-        - name: prometheus-storage-volume
-          emptyDir: {}
+        - name: data
+          persistentVolumeClaim:
+            claimName: prometheus-data
+          # No StorageClass in your cluster? Replace the claim above with:
+          # emptyDir: {}
+          # (metrics are then lost whenever the pod is rescheduled)

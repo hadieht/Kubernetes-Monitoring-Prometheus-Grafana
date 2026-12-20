@@ -1,0 +1,8 @@
+---
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: monitoring
+resources:
+  - kube-state-metrics-rbac.yaml
+  - kube-state-metrics-deployment.yaml
+  - node-exporter-daemonset.yaml

@@ -60,6 +60,6 @@ jobs:
       - name: No floating image tags
         run: |
           # every image must carry an explicit, non-latest tag
-          if grep -nE '^\s*image:' rendered.yaml | grep -vE 'image: \S+/\S+:v?[0-9][^ ]*$'; then
+          if grep -nE '^\s*(- )?image:' rendered.yaml | grep -vE 'image: \S+/\S+:v?[0-9][^ ]*$'; then
             echo "image without a pinned version tag found"; exit 1
           fi

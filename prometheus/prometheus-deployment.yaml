@@ -93,6 +93,6 @@ spec:
         - name: data
           persistentVolumeClaim:
             claimName: prometheus-data
-          # No StorageClass in your cluster? Replace the claim above with:
-          # emptyDir: {}
-          # (metrics are then lost whenever the pod is rescheduled)
+            # No StorageClass in your cluster? Replace the claim above with:
+            # emptyDir: {}
+            # (metrics are then lost whenever the pod is rescheduled)

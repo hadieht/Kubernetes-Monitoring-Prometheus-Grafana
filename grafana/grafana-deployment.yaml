@@ -127,7 +127,7 @@ spec:
         - name: data
           persistentVolumeClaim:
             claimName: grafana-data
-          # Or, without a StorageClass: emptyDir: {}
+            # Or, without a StorageClass: emptyDir: {}
         - name: tmp
           emptyDir: {}
 ---

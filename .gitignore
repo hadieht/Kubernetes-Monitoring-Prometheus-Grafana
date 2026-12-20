@@ -1,0 +1,14 @@
+# Local secrets: never commit real credentials
+*.secret.yaml
+*-secret.yaml
+!*.example.yaml
+
+# Validation output
+/out/
+rendered.yaml
+
+# Editors / OS
+.idea/
+.vscode/
+*.swp
+.DS_Store

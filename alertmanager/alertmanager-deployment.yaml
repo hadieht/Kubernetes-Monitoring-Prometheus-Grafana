@@ -106,4 +106,4 @@ spec:
         - name: data
           persistentVolumeClaim:
             claimName: alertmanager-data
-          # Or, without a StorageClass: emptyDir: {}
+            # Or, without a StorageClass: emptyDir: {}

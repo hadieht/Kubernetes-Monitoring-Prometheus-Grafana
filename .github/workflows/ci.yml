@@ -1,0 +1,65 @@
+---
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+env:
+  KUBERNETES_VERSION: "1.35.0"
+  KUBECONFORM_VERSION: "v0.8.0"
+  PROMETHEUS_IMAGE: "quay.io/prometheus/prometheus:v3.17.0"
+  ALERTMANAGER_IMAGE: "quay.io/prometheus/alertmanager:v0.35.1"
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+
+      - name: Install yamllint and PyYAML
+        run: pip install yamllint pyyaml
+
+      - name: yamllint
+        run: yamllint --strict .
+
+      - name: Dashboards are valid JSON
+        run: |
+          for f in GrafanaMonitoringDashboard/*.json; do
+            jq empty "$f" || { echo "invalid JSON: $f"; exit 1; }
+          done
+
+      - name: Render kustomization
+        run: kubectl kustomize . > rendered.yaml
+
+      - name: kubeconform
+        run: |
+          curl -sSL "https://github.com/yannh/kubeconform/releases/download/${KUBECONFORM_VERSION}/kubeconform-linux-amd64.tar.gz" | tar xz kubeconform
+          ./kubeconform -strict -summary -kubernetes-version "${KUBERNETES_VERSION}" rendered.yaml
+          ./kubeconform -strict -summary -kubernetes-version "${KUBERNETES_VERSION}" grafana/*.example.yaml alertmanager/*.example.yaml
+
+      - name: promtool check config and rules
+        run: |
+          python hack/extract_configmap.py prometheus/prometheus-configmap.yaml out/prometheus
+          docker run --rm -v "$PWD/out/prometheus:/cfg:ro" --entrypoint promtool "${PROMETHEUS_IMAGE}" check config --syntax-only /cfg/prometheus.yml
+          docker run --rm -v "$PWD/out/prometheus:/cfg:ro" --entrypoint promtool "${PROMETHEUS_IMAGE}" check rules /cfg/alerting.rules.yml /cfg/recording.rules.yml
+
+      - name: amtool check-config
+        run: |
+          python hack/extract_configmap.py alertmanager/alertmanager-configmap.yaml out/alertmanager
+          docker run --rm -v "$PWD/out/alertmanager:/cfg:ro" --entrypoint amtool "${ALERTMANAGER_IMAGE}" check-config /cfg/alertmanager.yml
+
+      - name: No floating image tags
+        run: |
+          # every image must carry an explicit, non-latest tag
+          if grep -nE '^\s*image:' rendered.yaml | grep -vE 'image: \S+/\S+:v?[0-9][^ ]*$'; then
+            echo "image without a pinned version tag found"; exit 1
+          fi

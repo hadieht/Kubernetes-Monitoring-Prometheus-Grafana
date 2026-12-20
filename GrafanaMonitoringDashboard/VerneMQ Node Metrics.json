@@ -59,7 +59,7 @@
             "rgba(112, 237, 40, 0.89)",
             "rgba(50, 172, 45, 0.97)"
           ],
-          "datasource": "${DS_PROMETHEUS_FORWARDER}",
+          "datasource": "prometheus",
           "format": "none",
           "gauge": {
             "maxValue": 100,
@@ -135,7 +135,7 @@
             "rgba(237, 129, 40, 0.89)",
             "rgba(245, 54, 54, 0.9)"
           ],
-          "datasource": "${DS_PROMETHEUS_FORWARDER}",
+          "datasource": "prometheus",
           "description": "This is the current total of living queues (started queue processes). These queues might be in an online or an offline state (ie. belong to an online or offline client).",
           "format": "none",
           "gauge": {
@@ -211,7 +211,7 @@
             "rgba(237, 129, 40, 0.89)",
             "rgba(245, 54, 54, 0.9)"
           ],
-          "datasource": "${DS_PROMETHEUS_FORWARDER}",
+          "datasource": "prometheus",
           "decimals": null,
           "description": "Current rate per second of received MQTT PUBLISH frames by the broker.",
           "format": "none",
@@ -289,7 +289,7 @@
             "rgba(237, 129, 40, 0.89)",
             "rgba(50, 172, 45, 0.97)"
           ],
-          "datasource": "${DS_PROMETHEUS_FORWARDER}",
+          "datasource": "prometheus",
           "description": "Current rate per second of sent MQTT PUBLISH frames by the broker.",
           "format": "none",
           "gauge": {
@@ -365,7 +365,7 @@
             "rgba(237, 129, 40, 0.89)",
             "rgba(50, 172, 45, 0.97)"
           ],
-          "datasource": "${DS_PROMETHEUS_FORWARDER}",
+          "datasource": "prometheus",
           "decimals": null,
           "description": "VerneMQ Broker Uptime",
           "format": "ms",
@@ -444,7 +444,7 @@
             "rgba(237, 129, 40, 0.89)",
             "rgba(50, 172, 45, 0.97)"
           ],
-          "datasource": "${DS_PROMETHEUS_FORWARDER}",
+          "datasource": "prometheus",
           "decimals": null,
           "description": "VerneMQ Broker average Erlang Scheduler utilization.",
           "format": "percent",
@@ -529,7 +529,7 @@
         {
           "aliasColors": {},
           "bars": false,
-          "datasource": "${DS_PROMETHEUS_FORWARDER}",
+          "datasource": "prometheus",
           "fill": 1,
           "id": 3,
           "legend": {
@@ -620,7 +620,7 @@
         {
           "aliasColors": {},
           "bars": false,
-          "datasource": "${DS_PROMETHEUS_FORWARDER}",
+          "datasource": "prometheus",
           "fill": 1,
           "id": 4,
           "legend": {
@@ -692,7 +692,7 @@
         {
           "aliasColors": {},
           "bars": false,
-          "datasource": "${DS_PROMETHEUS_FORWARDER}",
+          "datasource": "prometheus",
           "fill": 1,
           "id": 5,
           "legend": {
@@ -772,7 +772,7 @@
         {
           "aliasColors": {},
           "bars": true,
-          "datasource": "${DS_PROMETHEUS_FORWARDER}",
+          "datasource": "prometheus",
           "fill": 1,
           "id": 16,
           "legend": {
@@ -882,7 +882,7 @@
         {
           "aliasColors": {},
           "bars": false,
-          "datasource": "${DS_PROMETHEUS_FORWARDER}",
+          "datasource": "prometheus",
           "fill": 1,
           "id": 7,
           "legend": {
@@ -954,7 +954,7 @@
         {
           "aliasColors": {},
           "bars": false,
-          "datasource": "${DS_PROMETHEUS_FORWARDER}",
+          "datasource": "prometheus",
           "fill": 1,
           "id": 8,
           "legend": {
@@ -1038,7 +1038,7 @@
         {
           "aliasColors": {},
           "bars": false,
-          "datasource": "${DS_PROMETHEUS_FORWARDER}",
+          "datasource": "prometheus",
           "fill": 1,
           "id": 10,
           "legend": {
@@ -1110,7 +1110,7 @@
         {
           "aliasColors": {},
           "bars": false,
-          "datasource": "${DS_PROMETHEUS_FORWARDER}",
+          "datasource": "prometheus",
           "fill": 1,
           "id": 23,
           "legend": {
@@ -1182,7 +1182,7 @@
         {
           "aliasColors": {},
           "bars": false,
-          "datasource": "${DS_PROMETHEUS_FORWARDER}",
+          "datasource": "prometheus",
           "fill": 1,
           "id": 11,
           "legend": {
@@ -1278,7 +1278,7 @@
         {
           "aliasColors": {},
           "bars": false,
-          "datasource": "${DS_PROMETHEUS_FORWARDER}",
+          "datasource": "prometheus",
           "fill": 1,
           "id": 24,
           "legend": {
@@ -1350,7 +1350,7 @@
         {
           "aliasColors": {},
           "bars": false,
-          "datasource": "${DS_PROMETHEUS_FORWARDER}",
+          "datasource": "prometheus",
           "fill": 1,
           "id": 17,
           "legend": {
@@ -1430,7 +1430,7 @@
         {
           "aliasColors": {},
           "bars": false,
-          "datasource": "${DS_PROMETHEUS_FORWARDER}",
+          "datasource": "prometheus",
           "fill": 1,
           "id": 26,
           "legend": {
@@ -1502,7 +1502,7 @@
         {
           "aliasColors": {},
           "bars": false,
-          "datasource": "${DS_PROMETHEUS_FORWARDER}",
+          "datasource": "prometheus",
           "fill": 1,
           "id": 27,
           "legend": {
@@ -1574,7 +1574,7 @@
         {
           "aliasColors": {},
           "bars": false,
-          "datasource": "${DS_PROMETHEUS_FORWARDER}",
+          "datasource": "prometheus",
           "fill": 1,
           "id": 28,
           "legend": {
@@ -1658,7 +1658,7 @@
         {
           "aliasColors": {},
           "bars": false,
-          "datasource": "${DS_PROMETHEUS_FORWARDER}",
+          "datasource": "prometheus",
           "fill": 1,
           "id": 14,
           "legend": {
@@ -1733,7 +1733,7 @@
         {
           "aliasColors": {},
           "bars": false,
-          "datasource": "${DS_PROMETHEUS_FORWARDER}",
+          "datasource": "prometheus",
           "fill": 1,
           "id": 15,
           "legend": {
@@ -1817,7 +1817,7 @@
         {
           "aliasColors": {},
           "bars": false,
-          "datasource": "${DS_PROMETHEUS_FORWARDER}",
+          "datasource": "prometheus",
           "fill": 1,
           "id": 18,
           "legend": {
@@ -1889,7 +1889,7 @@
         {
           "aliasColors": {},
           "bars": false,
-          "datasource": "${DS_PROMETHEUS_FORWARDER}",
+          "datasource": "prometheus",
           "fill": 1,
           "id": 19,
           "legend": {
@@ -1973,7 +1973,7 @@
         {
           "aliasColors": {},
           "bars": false,
-          "datasource": "${DS_PROMETHEUS_FORWARDER}",
+          "datasource": "prometheus",
           "fill": 1,
           "id": 29,
           "legend": {
@@ -2075,7 +2075,7 @@
         {
           "aliasColors": {},
           "bars": false,
-          "datasource": "${DS_PROMETHEUS_FORWARDER}",
+          "datasource": "prometheus",
           "fill": 1,
           "id": 31,
           "legend": {
@@ -2175,7 +2175,7 @@
         {
           "aliasColors": {},
           "bars": false,
-          "datasource": "${DS_PROMETHEUS_FORWARDER}",
+          "datasource": "prometheus",
           "fill": 1,
           "id": 32,
           "legend": {
@@ -2282,7 +2282,7 @@
         {
           "aliasColors": {},
           "bars": false,
-          "datasource": "${DS_PROMETHEUS_FORWARDER}",
+          "datasource": "prometheus",
           "fill": 1,
           "id": 36,
           "legend": {
@@ -2377,7 +2377,7 @@
         {
           "aliasColors": {},
           "bars": false,
-          "datasource": "${DS_PROMETHEUS_FORWARDER}",
+          "datasource": "prometheus",
           "fill": 1,
           "id": 34,
           "legend": {
@@ -2474,7 +2474,7 @@
         {
           "aliasColors": {},
           "bars": false,
-          "datasource": "${DS_PROMETHEUS_FORWARDER}",
+          "datasource": "prometheus",
           "fill": 1,
           "id": 35,
           "legend": {
@@ -2575,7 +2575,7 @@
         {
           "aliasColors": {},
           "bars": false,
-          "datasource": "${DS_PROMETHEUS_FORWARDER}",
+          "datasource": "prometheus",
           "fill": 1,
           "id": 37,
           "legend": {
@@ -2672,7 +2672,7 @@
         {
           "aliasColors": {},
           "bars": false,
-          "datasource": "${DS_PROMETHEUS_FORWARDER}",
+          "datasource": "prometheus",
           "fill": 1,
           "id": 41,
           "legend": {
@@ -2761,7 +2761,7 @@
         {
           "aliasColors": {},
           "bars": false,
-          "datasource": "${DS_PROMETHEUS_FORWARDER}",
+          "datasource": "prometheus",
           "fill": 1,
           "id": 38,
           "legend": {
@@ -2850,7 +2850,7 @@
         {
           "aliasColors": {},
           "bars": false,
-          "datasource": "${DS_PROMETHEUS_FORWARDER}",
+          "datasource": "prometheus",
           "fill": 1,
           "id": 39,
           "legend": {
@@ -2931,7 +2931,7 @@
         {
           "aliasColors": {},
           "bars": false,
-          "datasource": "${DS_PROMETHEUS_FORWARDER}",
+          "datasource": "prometheus",
           "fill": 1,
           "id": 40,
           "legend": {
@@ -3032,7 +3032,7 @@
         {
           "aliasColors": {},
           "bars": false,
-          "datasource": "${DS_PROMETHEUS_FORWARDER}",
+          "datasource": "prometheus",
           "fill": 1,
           "id": 42,
           "legend": {
@@ -3125,7 +3125,7 @@
         {
           "aliasColors": {},
           "bars": false,
-          "datasource": "${DS_PROMETHEUS_FORWARDER}",
+          "datasource": "prometheus",
           "fill": 1,
           "id": 43,
           "legend": {
@@ -3197,7 +3197,7 @@
         {
           "aliasColors": {},
           "bars": false,
-          "datasource": "${DS_PROMETHEUS_FORWARDER}",
+          "datasource": "prometheus",
           "fill": 1,
           "id": 44,
           "legend": {

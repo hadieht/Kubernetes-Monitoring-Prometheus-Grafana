@@ -324,7 +324,7 @@
           "step": 10
         },
         {
-          "expr": "sum(kube_pod_container_resource_requests_cpu_cores{cluster=\"$cluster\", node=~\"$node\"}) by (pod)",
+          "expr": "sum(kube_pod_container_resource_requests{resource=\"cpu\",cluster=\"$cluster\", node=~\"$node\"}) by (pod)",
           "format": "table",
           "instant": true,
           "intervalFactor": 2,
@@ -333,7 +333,7 @@
           "step": 10
         },
         {
-          "expr": "sum(node_namespace_pod_container:container_cpu_usage_seconds_total:sum_rate{cluster=\"$cluster\", node=~\"$node\"}) by (pod) / sum(kube_pod_container_resource_requests_cpu_cores{cluster=\"$cluster\", node=~\"$node\"}) by (pod)",
+          "expr": "sum(node_namespace_pod_container:container_cpu_usage_seconds_total:sum_rate{cluster=\"$cluster\", node=~\"$node\"}) by (pod) / sum(kube_pod_container_resource_requests{resource=\"cpu\",cluster=\"$cluster\", node=~\"$node\"}) by (pod)",
           "format": "table",
           "instant": true,
           "intervalFactor": 2,
@@ -342,7 +342,7 @@
           "step": 10
         },
         {
-          "expr": "sum(kube_pod_container_resource_limits_cpu_cores{cluster=\"$cluster\", node=~\"$node\"}) by (pod)",
+          "expr": "sum(kube_pod_container_resource_limits{resource=\"cpu\",cluster=\"$cluster\", node=~\"$node\"}) by (pod)",
           "format": "table",
           "instant": true,
           "intervalFactor": 2,
@@ -351,7 +351,7 @@
           "step": 10
         },
         {
-          "expr": "sum(node_namespace_pod_container:container_cpu_usage_seconds_total:sum_rate{cluster=\"$cluster\", node=~\"$node\"}) by (pod) / sum(kube_pod_container_resource_limits_cpu_cores{cluster=\"$cluster\", node=~\"$node\"}) by (pod)",
+          "expr": "sum(node_namespace_pod_container:container_cpu_usage_seconds_total:sum_rate{cluster=\"$cluster\", node=~\"$node\"}) by (pod) / sum(kube_pod_container_resource_limits{resource=\"cpu\",cluster=\"$cluster\", node=~\"$node\"}) by (pod)",
           "format": "table",
           "instant": true,
           "intervalFactor": 2,
@@ -750,7 +750,7 @@
           "step": 10
         },
         {
-          "expr": "sum(kube_pod_container_resource_requests_memory_bytes{cluster=\"$cluster\", node=~\"$node\"}) by (pod)",
+          "expr": "sum(kube_pod_container_resource_requests{resource=\"memory\",cluster=\"$cluster\", node=~\"$node\"}) by (pod)",
           "format": "table",
           "instant": true,
           "intervalFactor": 2,
@@ -759,7 +759,7 @@
           "step": 10
         },
         {
-          "expr": "sum(node_namespace_pod_container:container_memory_working_set_bytes{cluster=\"$cluster\", node=~\"$node\",container!=\"\"}) by (pod) / sum(kube_pod_container_resource_requests_memory_bytes{node=~\"$node\"}) by (pod)",
+          "expr": "sum(node_namespace_pod_container:container_memory_working_set_bytes{cluster=\"$cluster\", node=~\"$node\",container!=\"\"}) by (pod) / sum(kube_pod_container_resource_requests{resource=\"memory\",node=~\"$node\"}) by (pod)",
           "format": "table",
           "instant": true,
           "intervalFactor": 2,
@@ -768,7 +768,7 @@
           "step": 10
         },
         {
-          "expr": "sum(kube_pod_container_resource_limits_memory_bytes{cluster=\"$cluster\", node=~\"$node\"}) by (pod)",
+          "expr": "sum(kube_pod_container_resource_limits{resource=\"memory\",cluster=\"$cluster\", node=~\"$node\"}) by (pod)",
           "format": "table",
           "instant": true,
           "intervalFactor": 2,
@@ -777,7 +777,7 @@
           "step": 10
         },
         {
-          "expr": "sum(node_namespace_pod_container:container_memory_working_set_bytes{cluster=\"$cluster\", node=~\"$node\",container!=\"\"}) by (pod) / sum(kube_pod_container_resource_limits_memory_bytes{node=~\"$node\"}) by (pod)",
+          "expr": "sum(node_namespace_pod_container:container_memory_working_set_bytes{cluster=\"$cluster\", node=~\"$node\",container!=\"\"}) by (pod) / sum(kube_pod_container_resource_limits{resource=\"memory\",node=~\"$node\"}) by (pod)",
           "format": "table",
           "instant": true,
           "intervalFactor": 2,

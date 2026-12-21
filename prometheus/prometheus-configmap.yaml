@@ -34,6 +34,18 @@ data:
         static_configs:
           - targets: ['localhost:9090']
 
+      - job_name: alertmanager
+        kubernetes_sd_configs:
+          - role: endpointslice
+            namespaces:
+              names: [monitoring]
+        relabel_configs:
+          - source_labels: [__meta_kubernetes_service_name, __meta_kubernetes_endpointslice_port_name]
+            action: keep
+            regex: alertmanager;http
+          - source_labels: [__meta_kubernetes_pod_name]
+            target_label: pod
+
       - job_name: apiserver
         kubernetes_sd_configs:
           - role: endpointslice

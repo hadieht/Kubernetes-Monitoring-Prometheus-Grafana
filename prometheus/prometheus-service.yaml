@@ -1,4 +1,6 @@
 ---
+# No prometheus.io/scrape annotation: Prometheus scrapes itself in the
+# "prometheus" job (an annotation would scrape it twice).
 apiVersion: v1
 kind: Service
 metadata:
@@ -6,9 +8,6 @@ metadata:
   namespace: monitoring
   labels:
     app.kubernetes.io/name: prometheus
-  annotations:
-    prometheus.io/scrape: "true"
-    prometheus.io/port: "9090"
 spec:
   type: ClusterIP
   selector:

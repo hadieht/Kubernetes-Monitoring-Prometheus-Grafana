@@ -1,4 +1,6 @@
 ---
+# No prometheus.io/scrape annotation: the "alertmanager" job in the
+# Prometheus config scrapes this Service (an annotation would scrape it twice).
 apiVersion: v1
 kind: Service
 metadata:
@@ -6,9 +8,6 @@ metadata:
   namespace: monitoring
   labels:
     app.kubernetes.io/name: alertmanager
-  annotations:
-    prometheus.io/scrape: "true"
-    prometheus.io/port: "9093"
 spec:
   type: ClusterIP
   selector:

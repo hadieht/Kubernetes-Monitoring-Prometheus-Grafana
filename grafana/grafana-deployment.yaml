@@ -124,6 +124,10 @@ spec:
                   name: grafana-dashboards-nodes
               - configMap:
                   name: grafana-dashboards-apps
+              - configMap:
+                  name: grafana-dashboards-restored
+              - configMap:
+                  name: grafana-dashboards-health
         - name: data
           persistentVolumeClaim:
             claimName: grafana-data

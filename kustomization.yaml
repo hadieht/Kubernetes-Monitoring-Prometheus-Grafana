@@ -66,3 +66,23 @@ configMapGenerator:
   - name: grafana-dashboards-apps
     files:
       - vernemq-node-metrics.json=GrafanaMonitoringDashboard/VerneMQ Node Metrics.json
+  # Restored pre-modernization dashboards (ported to current metric names).
+  - name: grafana-dashboards-restored
+    files:
+      - restored-capacity-planning.json=GrafanaMonitoringDashboard/Kubernetes - Capacity Planning.json
+      - restored-cluster-health.json=GrafanaMonitoringDashboard/Kubernetes - Cluster Health.json
+      - restored-deployments.json=GrafanaMonitoringDashboard/Kubernetes - Deployments.json
+      - restored-all-nodes.json=GrafanaMonitoringDashboard/Kubernetes - All Nodes.json
+      - restored-cluster-all.json=GrafanaMonitoringDashboard/Kubernetes - Cluster (All).json
+      - restored-pod-and-cluster.json=GrafanaMonitoringDashboard/Kubernetes - Pod and Cluster Monitoring.json
+      - restored-resource-requests.json=GrafanaMonitoringDashboard/Kubernetes - Resource Requests.json
+      - restored-pods.json=GrafanaMonitoringDashboard/Kubernetes - Pods.json
+  - name: grafana-dashboards-health
+    files:
+      - alertmanager-overview.json=GrafanaMonitoringDashboard/Alertmanager - Overview.json
+      - prometheus-tsdb-scrape-health.json=GrafanaMonitoringDashboard/Prometheus - TSDB and Scrape Health.json
+      - grafana-self-monitoring.json=GrafanaMonitoringDashboard/Grafana - Self-Monitoring.json
+      - k8s-workloads-health.json=GrafanaMonitoringDashboard/Kubernetes - Workloads Health.json
+      - k8s-pod-container-health.json=GrafanaMonitoringDashboard/Kubernetes - Pod and Container Health.json
+      - k8s-capacity-requests-limits.json=GrafanaMonitoringDashboard/Kubernetes - Capacity Requests vs Limits.json
+      - node-exporter-node-detail.json=GrafanaMonitoringDashboard/Node Exporter - Node Detail.json

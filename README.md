@@ -152,6 +152,48 @@ The VerneMQ dashboard expects VerneMQ 2.x metric names (`vernemq_` prefix,
 checked against VerneMQ 2.2.1). Add a scrape job, or the `prometheus.io/scrape`
 annotation, for your VerneMQ pods on port 8888.
 
+### Restored dashboards
+
+The dashboards that used to live in `grafana/grafana-dashboards-configmap.yaml`
+are back, ported to node-exporter 1.x, kube-state-metrics v2 and kubelet
+cAdvisor metric names (ConfigMap `grafana-dashboards-restored`).
+
+| Dashboard | What it shows | Scrape jobs |
+|---|---|---|
+| Kubernetes / Capacity Planning | Cluster CPU idle, load, memory, disk I/O, network, pod slots | node-exporter, kube-state-metrics |
+| Kubernetes / Cluster Health | Control plane down, firing/pending alerts, crashlooping pods, node conditions | apiserver, kube-scheduler, kube-controller-manager, kube-state-metrics |
+| Kubernetes / Deployments | One Deployment: CPU, memory, network, replicas, generations | kube-state-metrics, kubelet (cAdvisor) |
+| Kubernetes / All Nodes | Cluster-wide node CPU, load, memory, disk and network | node-exporter |
+| Kubernetes / Cluster (All) | Capacity vs requests, deployments, nodes, pods, containers, jobs | kube-state-metrics, node-exporter |
+| Kubernetes / Pod and Cluster Monitoring | Cluster memory/CPU/filesystem gauges, per-container CPU, memory, network | node-exporter, kubelet (cAdvisor) |
+| Kubernetes / Resource Requests | CPU and memory requests/limits against allocatable | kube-state-metrics |
+| Kubernetes / Pods | One pod: memory vs requests/limits, CPU, network | kubelet (cAdvisor), kube-state-metrics |
+
+Nine old dashboards were not brought back because a newer version of the same
+dashboard is already here: `k8s-resources-cluster`, `k8s-resources-namespace`,
+`k8s-resources-pod`, `nodes` and `statefulset` (same dashboard uid as the
+current files), `k8s-cluster-rsrc-use` / `k8s-node-rsrc-use` (now *USE Method /
+Cluster* and *USE Method / Node*), `kubelet` (now *Kubernetes / Kubelet*) and
+`kube-dns` (kube-dns/dnsmasq metrics; replaced by *CoreDNS*).
+
+### Health dashboards
+
+ConfigMap `grafana-dashboards-health`:
+
+| Dashboard | What it shows | Scrape jobs |
+|---|---|---|
+| Alertmanager / Overview | Active/suppressed alerts, silences, notifications and failures per integration, latency, Prometheus notification queue | alertmanager, prometheus |
+| Prometheus / TSDB & Scrape Health | Targets up/down per job, scrape duration, samples and churn per job, head series, TSDB failures, rule evaluation time | prometheus (plus every job for `up`/`scrape_*`) |
+| Grafana / Self-Monitoring | HTTP rate/latency per status and handler, API responses, DB pool, object counts, memory | grafana |
+| Kubernetes / Workloads Health | Deployments/DaemonSets/StatefulSets replica mismatch, Jobs, CronJobs | kube-state-metrics |
+| Kubernetes / Pod & Container Health | Pending/failed/not-ready pods, CrashLoopBackOff, image pull errors, restarts, OOMKilled, CPU throttling, memory vs limit | kube-state-metrics, kubelet (cAdvisor) |
+| Kubernetes / Capacity: Requests vs Limits vs Allocatable | Requests, limits and real usage vs allocatable, per node and namespace, ResourceQuota usage | kube-state-metrics, kubelet (cAdvisor) |
+| Node Exporter / Node Detail | One node: CPU modes, load, memory, swap, disk throughput/IOPS/busy, filesystems and inodes, network errors, conntrack, PSI | node-exporter |
+
+Panels about restarts, OOMKilled, CrashLoopBackOff, unschedulable pods or
+CronJob last run stay empty until that state happens: kube-state-metrics only
+exports those series when it exists.
+
 ![Total and used cluster resources](https://raw.githubusercontent.com/hadieht/kubernetes-monitoring-prometheus-grafana/main/screenshots/total.png)
 ![Pods usage](https://raw.githubusercontent.com/hadieht/kubernetes-monitoring-prometheus-grafana/main/screenshots/pods.png)
 ![Containers usage](https://raw.githubusercontent.com/hadieht/kubernetes-monitoring-prometheus-grafana/main/screenshots/containers.png)

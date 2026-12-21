@@ -4,6 +4,17 @@
 # reference (kubelet metrics; no kubelet was run). Checked by
 # hack/dashboard_metrics.py --check in CI.
 :node_memory_MemAvailable_bytes:sum  # recording rule (prometheus-configmap.yaml)
+ALERTS  # Prometheus synthetic series for alerting rules (live: Prometheus v3.17.0)
+alertmanager_alerts  # live: Alertmanager v0.35.1
+alertmanager_alerts_invalid_total  # live: Alertmanager v0.35.1
+alertmanager_alerts_received_total  # live: Alertmanager v0.35.1
+alertmanager_build_info  # live: Alertmanager v0.35.1
+alertmanager_cluster_members  # live: Alertmanager v0.35.1
+alertmanager_config_last_reload_successful  # live: Alertmanager v0.35.1
+alertmanager_notification_latency_seconds_bucket  # live: Alertmanager v0.35.1
+alertmanager_notifications_failed_total  # live: Alertmanager v0.35.1
+alertmanager_notifications_total  # live: Alertmanager v0.35.1
+alertmanager_silences  # live: Alertmanager v0.35.1
 apiserver_request:availability30d  # recording rule (prometheus-configmap.yaml)
 apiserver_request_total  # live: kube-apiserver v1.35.12
 cluster_quantile:apiserver_request_sli_duration_seconds:histogram_quantile  # recording rule (prometheus-configmap.yaml)
@@ -32,6 +43,17 @@ coredns_dns_requests_total  # live: CoreDNS v1.15.0
 coredns_dns_response_size_bytes_bucket  # live: CoreDNS v1.15.0
 coredns_dns_responses_total  # live: CoreDNS v1.15.0
 go_goroutines  # live: kube-apiserver v1.35.12, kube-scheduler v1.35.12, kube-controller-manager v1.35.12, kube-proxy v1.35.12, node-exporter v1.13.1, CoreDNS v1.15.0, cAdvisor v0.61.1 (= kubelet /metrics/cadvisor), Prometheus v3.17.0
+grafana_api_response_status_total  # live: Grafana 13.4.0
+grafana_build_info  # live: Grafana 13.4.0
+grafana_database_conn_idle  # live: Grafana 13.4.0
+grafana_database_conn_in_use  # live: Grafana 13.4.0
+grafana_database_conn_open  # live: Grafana 13.4.0
+grafana_http_request_duration_seconds_bucket  # live: Grafana 13.4.0
+grafana_http_request_duration_seconds_count  # live: Grafana 13.4.0
+grafana_stat_active_users  # live: Grafana 13.4.0
+grafana_stat_totals_alert_rules  # live: Grafana 13.4.0
+grafana_stat_totals_dashboard  # live: Grafana 13.4.0
+grafana_stat_totals_datasource  # live: Grafana 13.4.0
 instance:node_cpu_utilisation:rate1m  # recording rule (prometheus-configmap.yaml)
 instance:node_load1_per_cpu:ratio  # recording rule (prometheus-configmap.yaml)
 instance:node_memory_utilisation:ratio  # recording rule (prometheus-configmap.yaml)
@@ -43,11 +65,43 @@ instance:node_num_cpu:sum  # recording rule (prometheus-configmap.yaml)
 instance:node_vmstat_pgmajfault:rate1m  # recording rule (prometheus-configmap.yaml)
 instance_device:node_disk_io_time_seconds:rate1m  # recording rule (prometheus-configmap.yaml)
 instance_device:node_disk_io_time_weighted_seconds:rate1m  # recording rule (prometheus-configmap.yaml)
+kube_cronjob_next_schedule_time  # live: kube-state-metrics v2.21.0
+kube_cronjob_spec_suspend  # live: kube-state-metrics v2.21.0
+kube_cronjob_status_active  # live: kube-state-metrics v2.21.0
+kube_cronjob_status_last_schedule_time  # kube-state-metrics v2.21.0 (string in binary; series only exist when the state occurs)
+kube_daemonset_status_desired_number_scheduled  # live: kube-state-metrics v2.21.0
+kube_daemonset_status_number_misscheduled  # live: kube-state-metrics v2.21.0
+kube_daemonset_status_number_ready  # live: kube-state-metrics v2.21.0
+kube_deployment_metadata_generation  # live: kube-state-metrics v2.21.0
+kube_deployment_spec_replicas  # live: kube-state-metrics v2.21.0
+kube_deployment_status_observed_generation  # live: kube-state-metrics v2.21.0
+kube_deployment_status_replicas  # live: kube-state-metrics v2.21.0
+kube_deployment_status_replicas_available  # live: kube-state-metrics v2.21.0
+kube_deployment_status_replicas_unavailable  # live: kube-state-metrics v2.21.0
+kube_deployment_status_replicas_updated  # live: kube-state-metrics v2.21.0
+kube_job_status_active  # live: kube-state-metrics v2.21.0
+kube_job_status_failed  # live: kube-state-metrics v2.21.0
+kube_job_status_succeeded  # live: kube-state-metrics v2.21.0
+kube_namespace_status_phase  # live: kube-state-metrics v2.21.0
+kube_node_info  # live: kube-state-metrics v2.21.0
+kube_node_spec_unschedulable  # live: kube-state-metrics v2.21.0
 kube_node_status_allocatable  # live: kube-state-metrics v2.21.0
+kube_node_status_capacity  # live: kube-state-metrics v2.21.0
+kube_node_status_condition  # live: kube-state-metrics v2.21.0
+kube_pod_container_info  # kube-state-metrics v2.21.0 (string in binary; series only exist when the state occurs)
 kube_pod_container_resource_limits  # live: kube-state-metrics v2.21.0
 kube_pod_container_resource_requests  # live: kube-state-metrics v2.21.0
+kube_pod_container_status_last_terminated_reason  # kube-state-metrics v2.21.0 (string in binary; series only exist when the state occurs)
+kube_pod_container_status_restarts_total  # kube-state-metrics v2.21.0 (string in binary; series only exist when the state occurs)
+kube_pod_container_status_running  # kube-state-metrics v2.21.0 (string in binary; series only exist when the state occurs)
+kube_pod_container_status_terminated  # kube-state-metrics v2.21.0 (string in binary; series only exist when the state occurs)
+kube_pod_container_status_waiting  # kube-state-metrics v2.21.0 (string in binary; series only exist when the state occurs)
+kube_pod_container_status_waiting_reason  # kube-state-metrics v2.21.0 (string in binary; series only exist when the state occurs)
 kube_pod_info  # live: kube-state-metrics v2.21.0
 kube_pod_owner  # live: kube-state-metrics v2.21.0
+kube_pod_status_phase  # live: kube-state-metrics v2.21.0
+kube_pod_status_ready  # kube-state-metrics v2.21.0 (string in binary; series only exist when the state occurs)
+kube_pod_status_unschedulable  # kube-state-metrics v2.21.0 (string in binary; series only exist when the state occurs)
 kube_resourcequota  # live: kube-state-metrics v2.21.0
 kube_statefulset_metadata_generation  # live: kube-state-metrics v2.21.0
 kube_statefulset_replicas  # live: kube-state-metrics v2.21.0
@@ -79,12 +133,21 @@ kubeproxy_network_programming_duration_seconds_count  # Kubernetes v1.35 metrics
 kubeproxy_sync_proxy_rules_duration_seconds_bucket  # live: kube-proxy v1.35.12
 kubeproxy_sync_proxy_rules_duration_seconds_count  # live: kube-proxy v1.35.12
 namespace_workload_pod:kube_pod_owner:relabel  # recording rule (prometheus-configmap.yaml)
+node_boot_time_seconds  # live: node-exporter v1.13.1
+node_context_switches_total  # live: node-exporter v1.13.1
 node_cpu_seconds_total  # live: node-exporter v1.13.1
 node_disk_io_time_seconds_total  # live: node-exporter v1.13.1
 node_disk_read_bytes_total  # live: node-exporter v1.13.1
+node_disk_reads_completed_total  # live: node-exporter v1.13.1
+node_disk_writes_completed_total  # live: node-exporter v1.13.1
 node_disk_written_bytes_total  # live: node-exporter v1.13.1
 node_exporter_build_info  # live: node-exporter v1.13.1
+node_filefd_allocated  # live: node-exporter v1.13.1
+node_filefd_maximum  # live: node-exporter v1.13.1
 node_filesystem_avail_bytes  # live: node-exporter v1.13.1
+node_filesystem_files  # live: node-exporter v1.13.1
+node_filesystem_files_free  # live: node-exporter v1.13.1
+node_filesystem_free_bytes  # live: node-exporter v1.13.1
 node_filesystem_size_bytes  # live: node-exporter v1.13.1
 node_load1  # live: node-exporter v1.13.1
 node_load15  # live: node-exporter v1.13.1
@@ -94,22 +157,47 @@ node_memory_Cached_bytes  # live: node-exporter v1.13.1
 node_memory_MemAvailable_bytes  # live: node-exporter v1.13.1
 node_memory_MemFree_bytes  # live: node-exporter v1.13.1
 node_memory_MemTotal_bytes  # live: node-exporter v1.13.1
+node_memory_SwapFree_bytes  # live: node-exporter v1.13.1
+node_memory_SwapTotal_bytes  # live: node-exporter v1.13.1
 node_namespace_pod_container:container_cpu_usage_seconds_total:sum_rate  # recording rule (prometheus-configmap.yaml)
 node_namespace_pod_container:container_memory_cache  # recording rule (prometheus-configmap.yaml)
 node_namespace_pod_container:container_memory_rss  # recording rule (prometheus-configmap.yaml)
 node_namespace_pod_container:container_memory_swap  # recording rule (prometheus-configmap.yaml)
 node_namespace_pod_container:container_memory_working_set_bytes  # recording rule (prometheus-configmap.yaml)
 node_netstat_TcpExt_TCPSynRetrans  # live: node-exporter v1.13.1
+node_netstat_Tcp_CurrEstab  # live: node-exporter v1.13.1
 node_netstat_Tcp_OutSegs  # live: node-exporter v1.13.1
 node_netstat_Tcp_RetransSegs  # live: node-exporter v1.13.1
 node_network_receive_bytes_total  # live: node-exporter v1.13.1
+node_network_receive_drop_total  # live: node-exporter v1.13.1
+node_network_receive_errs_total  # live: node-exporter v1.13.1
 node_network_transmit_bytes_total  # live: node-exporter v1.13.1
+node_network_transmit_drop_total  # live: node-exporter v1.13.1
+node_network_transmit_errs_total  # live: node-exporter v1.13.1
+node_nf_conntrack_entries  # live: node-exporter v1.13.1
+node_nf_conntrack_entries_limit  # live: node-exporter v1.13.1
+node_pressure_cpu_waiting_seconds_total  # live: node-exporter v1.13.1
+node_pressure_io_stalled_seconds_total  # live: node-exporter v1.13.1
+node_pressure_io_waiting_seconds_total  # live: node-exporter v1.13.1
+node_pressure_memory_stalled_seconds_total  # live: node-exporter v1.13.1
+node_pressure_memory_waiting_seconds_total  # live: node-exporter v1.13.1
+node_time_seconds  # live: node-exporter v1.13.1
+node_uname_info  # live: node-exporter v1.13.1
+node_vmstat_pswpin  # live: node-exporter v1.13.1
+node_vmstat_pswpout  # live: node-exporter v1.13.1
 process_cpu_seconds_total  # live: kube-apiserver v1.35.12, kube-scheduler v1.35.12, kube-controller-manager v1.35.12, kube-proxy v1.35.12, node-exporter v1.13.1, CoreDNS v1.15.0, cAdvisor v0.61.1 (= kubelet /metrics/cadvisor), Prometheus v3.17.0
 process_resident_memory_bytes  # live: kube-apiserver v1.35.12, kube-scheduler v1.35.12, kube-controller-manager v1.35.12, kube-proxy v1.35.12, node-exporter v1.13.1, CoreDNS v1.15.0, cAdvisor v0.61.1 (= kubelet /metrics/cadvisor), Prometheus v3.17.0
 process_start_time_seconds  # live: kube-apiserver v1.35.12, kube-scheduler v1.35.12, kube-controller-manager v1.35.12, kube-proxy v1.35.12, node-exporter v1.13.1, CoreDNS v1.15.0, cAdvisor v0.61.1 (= kubelet /metrics/cadvisor), Prometheus v3.17.0
 prometheus_build_info  # live: Prometheus v3.17.0
+prometheus_config_last_reload_successful  # live: Prometheus v3.17.0
 prometheus_engine_query_duration_seconds  # live: Prometheus v3.17.0
 prometheus_engine_query_duration_seconds_count  # live: Prometheus v3.17.0
+prometheus_notifications_alertmanagers_discovered  # live: Prometheus v3.17.0
+prometheus_notifications_dropped_total  # live: Prometheus v3.17.0
+prometheus_notifications_errors_total  # live: Prometheus v3.17.0
+prometheus_notifications_queue_length  # live: Prometheus v3.17.0
+prometheus_rule_evaluation_failures_total  # live: Prometheus v3.17.0
+prometheus_rule_group_last_duration_seconds  # live: Prometheus v3.17.0
 prometheus_sd_discovered_targets  # live: Prometheus v3.17.0
 prometheus_target_interval_length_seconds_count  # live: Prometheus v3.17.0
 prometheus_target_interval_length_seconds_sum  # live: Prometheus v3.17.0
@@ -118,9 +206,15 @@ prometheus_target_scrapes_sample_duplicate_timestamp_total  # live: Prometheus v
 prometheus_target_scrapes_sample_out_of_bounds_total  # live: Prometheus v3.17.0
 prometheus_target_scrapes_sample_out_of_order_total  # live: Prometheus v3.17.0
 prometheus_target_sync_length_seconds_sum  # live: Prometheus v3.17.0
+prometheus_tsdb_compactions_failed_total  # live: Prometheus v3.17.0
 prometheus_tsdb_head_chunks  # live: Prometheus v3.17.0
 prometheus_tsdb_head_samples_appended_total  # live: Prometheus v3.17.0
 prometheus_tsdb_head_series  # live: Prometheus v3.17.0
+prometheus_tsdb_head_series_created_total  # live: Prometheus v3.17.0
+prometheus_tsdb_head_series_removed_total  # live: Prometheus v3.17.0
+prometheus_tsdb_reloads_failures_total  # live: Prometheus v3.17.0
+prometheus_tsdb_storage_blocks_bytes  # live: Prometheus v3.17.0
+prometheus_tsdb_wal_corruptions_total  # live: Prometheus v3.17.0
 rest_client_request_duration_seconds_bucket  # live: kube-apiserver v1.35.12, kube-scheduler v1.35.12, kube-controller-manager v1.35.12, kube-proxy v1.35.12
 rest_client_requests_total  # live: kube-apiserver v1.35.12, kube-scheduler v1.35.12, kube-controller-manager v1.35.12, kube-proxy v1.35.12
 scheduler_framework_extension_point_duration_seconds_bucket  # live: kube-scheduler v1.35.12
@@ -129,6 +223,10 @@ scheduler_scheduling_algorithm_duration_seconds_bucket  # live: kube-scheduler v
 scheduler_scheduling_algorithm_duration_seconds_count  # live: kube-scheduler v1.35.12
 scheduler_scheduling_attempt_duration_seconds_bucket  # live: kube-scheduler v1.35.12
 scheduler_scheduling_attempt_duration_seconds_count  # live: kube-scheduler v1.35.12
+scrape_duration_seconds  # live: Prometheus v3.17.0 per-target synthetic series
+scrape_samples_post_metric_relabeling  # live: Prometheus v3.17.0 per-target synthetic series
+scrape_samples_scraped  # live: Prometheus v3.17.0 per-target synthetic series
+scrape_series_added  # live: Prometheus v3.17.0 per-target synthetic series
 storage_operation_duration_seconds_bucket  # Kubernetes v1.35 metrics reference (alpha)
 storage_operation_duration_seconds_count  # Kubernetes v1.35 metrics reference (alpha)
 up  # live: kube-apiserver v1.35.12, kube-scheduler v1.35.12, kube-controller-manager v1.35.12, kube-proxy v1.35.12, kube-state-metrics v2.21.0, node-exporter v1.13.1, CoreDNS v1.15.0, cAdvisor v0.61.1 (= kubelet /metrics/cadvisor), Prometheus v3.17.0, VerneMQ 2.2.1

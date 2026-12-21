@@ -105,7 +105,7 @@
           },
           "targets": [
             {
-              "expr": "(socket_open - socket_close)",
+              "expr": "(vernemq_socket_open - vernemq_socket_close)",
               "interval": "",
               "intervalFactor": 1,
               "legendFormat": "",
@@ -182,7 +182,7 @@
           },
           "targets": [
             {
-              "expr": "queue_processes",
+              "expr": "vernemq_queue_processes",
               "intervalFactor": 2,
               "metric": "queue_processes",
               "refId": "A",
@@ -259,7 +259,7 @@
           },
           "targets": [
             {
-              "expr": "sum(rate(mqtt_publish_received[30s]))",
+              "expr": "sum(rate(vernemq_mqtt_publish_received[$__rate_interval]))",
               "hide": false,
               "intervalFactor": 2,
               "metric": "mqtt_publish_sent",
@@ -336,7 +336,7 @@
           },
           "targets": [
             {
-              "expr": "sum(rate(mqtt_publish_sent[30s]))",
+              "expr": "sum(rate(vernemq_mqtt_publish_sent[$__rate_interval]))",
               "intervalFactor": 2,
               "metric": "mqtt_publish_sent",
               "refId": "A",
@@ -413,7 +413,7 @@
           },
           "targets": [
             {
-              "expr": "system_wallclock",
+              "expr": "vernemq_system_wallclock",
               "interval": "",
               "intervalFactor": 2,
               "legendFormat": "",
@@ -492,7 +492,7 @@
           },
           "targets": [
             {
-              "expr": "system_utilization",
+              "expr": "vernemq_system_utilization",
               "interval": "",
               "intervalFactor": 2,
               "legendFormat": "",
@@ -555,7 +555,7 @@
           "steppedLine": false,
           "targets": [
             {
-              "expr": "rate(socket_open[30s])",
+              "expr": "rate(vernemq_socket_open[$__rate_interval])",
               "intervalFactor": 2,
               "legendFormat": "Connect (Socket Open)",
               "metric": "",
@@ -563,7 +563,7 @@
               "step": 2
             },
             {
-              "expr": "rate(socket_close[30s])",
+              "expr": "rate(vernemq_socket_close[$__rate_interval])",
               "intervalFactor": 2,
               "legendFormat": "Disconnect (Socket Close)",
               "refId": "B",
@@ -646,7 +646,7 @@
           "steppedLine": false,
           "targets": [
             {
-              "expr": "queue_processes",
+              "expr": "vernemq_queue_processes",
               "intervalFactor": 2,
               "legendFormat": "Queue Total",
               "metric": "que",
@@ -718,7 +718,7 @@
           "steppedLine": false,
           "targets": [
             {
-              "expr": "rate(queue_setup[60s])",
+              "expr": "rate(vernemq_queue_setup[60s])",
               "intervalFactor": 2,
               "legendFormat": "Queue Setup",
               "metric": "queue_setup",
@@ -726,7 +726,7 @@
               "step": 2
             },
             {
-              "expr": "rate(queue_teardown[60s])",
+              "expr": "rate(vernemq_queue_teardown[60s])",
               "intervalFactor": 2,
               "legendFormat": "Queue Teardown",
               "metric": "queue_teardown",
@@ -800,7 +800,7 @@
           "steppedLine": false,
           "targets": [
             {
-              "expr": "rate(queue_message_in[1m])",
+              "expr": "rate(vernemq_queue_message_in[1m])",
               "intervalFactor": 2,
               "legendFormat": "In",
               "metric": "queue_message_in",
@@ -808,7 +808,7 @@
               "step": 2
             },
             {
-              "expr": "rate(queue_message_out[1m])",
+              "expr": "rate(vernemq_queue_message_out[1m])",
               "intervalFactor": 2,
               "legendFormat": "Out",
               "metric": "queue_message_out",
@@ -816,7 +816,7 @@
               "step": 2
             },
             {
-              "expr": "rate(queue_message_drop[1m])",
+              "expr": "rate(vernemq_queue_message_drop[1m])",
               "intervalFactor": 2,
               "legendFormat": "Dropped",
               "metric": "queue_message_drop",
@@ -824,7 +824,7 @@
               "step": 2
             },
             {
-              "expr": "rate(queue_message_unhandled[1m])",
+              "expr": "rate(vernemq_queue_message_unhandled[1m])",
               "intervalFactor": 2,
               "legendFormat": "Unhandled",
               "metric": "queue_message_unhandled",
@@ -908,7 +908,7 @@
           "steppedLine": false,
           "targets": [
             {
-              "expr": "router_subscriptions",
+              "expr": "vernemq_router_subscriptions",
               "intervalFactor": 2,
               "legendFormat": "Subscriptions Total",
               "metric": "router_subscriptions",
@@ -980,7 +980,7 @@
           "steppedLine": false,
           "targets": [
             {
-              "expr": "router_memory",
+              "expr": "vernemq_router_memory",
               "intervalFactor": 2,
               "legendFormat": "Router Memory",
               "metric": "router_memory",
@@ -1064,7 +1064,7 @@
           "steppedLine": false,
           "targets": [
             {
-              "expr": "system_utilization",
+              "expr": "vernemq_system_utilization",
               "intervalFactor": 2,
               "legendFormat": "System Utilization",
               "metric": "system_utilization",
@@ -1136,7 +1136,7 @@
           "steppedLine": false,
           "targets": [
             {
-              "expr": "rate(system_reductions[30s])",
+              "expr": "rate(vernemq_system_reductions[$__rate_interval])",
               "intervalFactor": 2,
               "legendFormat": "System Reductions",
               "metric": "system_reductions",
@@ -1208,7 +1208,7 @@
           "steppedLine": false,
           "targets": [
             {
-              "expr": "system_utilization_scheduler_1",
+              "expr": "vernemq_system_utilization_scheduler_1",
               "intervalFactor": 2,
               "legendFormat": "Scheduler 1",
               "metric": "system_utilization_scheduler_1",
@@ -1216,7 +1216,7 @@
               "step": 2
             },
             {
-              "expr": "system_utilization_scheduler_2",
+              "expr": "vernemq_system_utilization_scheduler_2",
               "intervalFactor": 2,
               "legendFormat": "Scheduler 2",
               "metric": "system_utilization_scheduler_2",
@@ -1224,7 +1224,7 @@
               "step": 2
             },
             {
-              "expr": "system_utilization_scheduler_3",
+              "expr": "vernemq_system_utilization_scheduler_3",
               "intervalFactor": 2,
               "legendFormat": "Scheduler 3",
               "metric": "system_utilization_scheduler_3",
@@ -1232,7 +1232,7 @@
               "step": 2
             },
             {
-              "expr": "system_utilization_scheduler_4",
+              "expr": "vernemq_system_utilization_scheduler_4",
               "intervalFactor": 2,
               "legendFormat": "Scheduler 4",
               "metric": "system_utilization_scheduler_4",
@@ -1304,7 +1304,7 @@
           "steppedLine": false,
           "targets": [
             {
-              "expr": "rate(system_context_switches[30s])",
+              "expr": "rate(vernemq_system_context_switches[$__rate_interval])",
               "intervalFactor": 2,
               "legendFormat": "Erlang Context Switches",
               "metric": "system_context_switches",
@@ -1376,7 +1376,7 @@
           "steppedLine": false,
           "targets": [
             {
-              "expr": "rate(system_io_in[30s])",
+              "expr": "rate(vernemq_system_io_in[$__rate_interval])",
               "intervalFactor": 2,
               "legendFormat": "System IO IN",
               "metric": "system_io_in",
@@ -1384,7 +1384,7 @@
               "step": 2
             },
             {
-              "expr": "rate(system_io_out[30s])",
+              "expr": "rate(vernemq_system_io_out[$__rate_interval])",
               "intervalFactor": 2,
               "legendFormat": "System IO OUT",
               "metric": "system_io_out",
@@ -1456,7 +1456,7 @@
           "steppedLine": false,
           "targets": [
             {
-              "expr": "system_run_queue",
+              "expr": "vernemq_system_run_queue",
               "intervalFactor": 2,
               "legendFormat": "Erlang Run Queue",
               "metric": "system_run_queue",
@@ -1528,7 +1528,7 @@
           "steppedLine": false,
           "targets": [
             {
-              "expr": "rate(system_gc_count[30s])",
+              "expr": "rate(vernemq_system_gc_count[$__rate_interval])",
               "intervalFactor": 2,
               "legendFormat": "Erlang GC Count",
               "metric": "system_gc_count",
@@ -1600,7 +1600,7 @@
           "steppedLine": false,
           "targets": [
             {
-              "expr": "rate(system_words_reclaimed_by_gc[30s])",
+              "expr": "rate(vernemq_system_words_reclaimed_by_gc[$__rate_interval])",
               "intervalFactor": 2,
               "legendFormat": "Erlang GC Words Reclaimed",
               "metric": "system_words_reclaimed_by_gc",
@@ -1684,7 +1684,7 @@
           "steppedLine": false,
           "targets": [
             {
-              "expr": "rate(bytes_received[30s])",
+              "expr": "rate(vernemq_bytes_received[$__rate_interval])",
               "hide": false,
               "interval": "",
               "intervalFactor": 2,
@@ -1759,7 +1759,7 @@
           "steppedLine": false,
           "targets": [
             {
-              "expr": "rate(bytes_sent[30s])",
+              "expr": "rate(vernemq_bytes_sent[$__rate_interval])",
               "intervalFactor": 2,
               "legendFormat": "Bytes Sent",
               "metric": "bytes_sent",
@@ -1843,7 +1843,7 @@
           "steppedLine": false,
           "targets": [
             {
-              "expr": "retain_memory",
+              "expr": "vernemq_retain_memory",
               "intervalFactor": 2,
               "legendFormat": "Retain Memory",
               "metric": "retain_memory",
@@ -1915,7 +1915,7 @@
           "steppedLine": false,
           "targets": [
             {
-              "expr": "retain_messages",
+              "expr": "vernemq_retain_messages",
               "intervalFactor": 2,
               "legendFormat": "Retained Messages",
               "metric": "retain_messages",
@@ -2001,7 +2001,7 @@
           "steppedLine": false,
           "targets": [
             {
-              "expr": "rate(socket_open[30s])",
+              "expr": "rate(vernemq_socket_open[$__rate_interval])",
               "intervalFactor": 2,
               "legendFormat": "Socket Open",
               "metric": "socket_open",
@@ -2009,7 +2009,7 @@
               "step": 2
             },
             {
-              "expr": "rate(socket_close[30s])",
+              "expr": "rate(vernemq_socket_close[$__rate_interval])",
               "intervalFactor": 2,
               "legendFormat": "Socket Close",
               "metric": "socket_close",
@@ -2017,7 +2017,7 @@
               "step": 2
             },
             {
-              "expr": "rate(socket_error[30s])",
+              "expr": "rate(vernemq_socket_error[$__rate_interval])",
               "intervalFactor": 2,
               "legendFormat": "Socket Error",
               "metric": "socket_error",
@@ -2101,7 +2101,7 @@
           "steppedLine": false,
           "targets": [
             {
-              "expr": "rate(cluster_bytes_sent[30s])",
+              "expr": "rate(vernemq_cluster_bytes_sent[$__rate_interval])",
               "intervalFactor": 2,
               "legendFormat": "Cluster Bytes Sent",
               "metric": "cluster_bytes_sent",
@@ -2109,7 +2109,7 @@
               "step": 2
             },
             {
-              "expr": "rate(cluster_bytes_received[30s])",
+              "expr": "rate(vernemq_cluster_bytes_received[$__rate_interval])",
               "intervalFactor": 2,
               "legendFormat": "Cluster Bytes Received",
               "metric": "cluster_bytes_received",
@@ -2117,7 +2117,7 @@
               "step": 2
             },
             {
-              "expr": "rate(cluster_bytes_dropped[30s])",
+              "expr": "rate(vernemq_cluster_bytes_dropped[$__rate_interval])",
               "intervalFactor": 2,
               "legendFormat": "Cluster Bytes Dropped",
               "metric": "cluster_bytes_dropped",
@@ -2204,7 +2204,7 @@
           "steppedLine": false,
           "targets": [
             {
-              "expr": "rate(mqtt_connack_bad_credentials_sent[30s])",
+              "expr": "rate(vernemq_mqtt_connack_bad_credentials_sent[$__rate_interval])",
               "intervalFactor": 2,
               "legendFormat": "Connack Bad Credentials",
               "metric": "mqtt_connack_bad_credentials_sent",
@@ -2212,7 +2212,7 @@
               "step": 2
             },
             {
-              "expr": "rate(mqtt_connack_identifier_rejected_sent[30s])",
+              "expr": "rate(vernemq_mqtt_connack_identifier_rejected_sent[$__rate_interval])",
               "intervalFactor": 2,
               "legendFormat": "Connack ID rejected",
               "metric": "mqtt_connack_identifier_rejected_sent",
@@ -2220,7 +2220,7 @@
               "step": 2
             },
             {
-              "expr": "rate(mqtt_connack_not_authorized_sent[30s])",
+              "expr": "rate(vernemq_mqtt_connack_not_authorized_sent[$__rate_interval])",
               "intervalFactor": 2,
               "legendFormat": "Connack Not Authorized",
               "metric": "mqtt_connack_not_authorized_sent",
@@ -2228,7 +2228,7 @@
               "step": 2
             },
             {
-              "expr": "rate(mqtt_connack_server_unavailable_sent[30s])",
+              "expr": "rate(vernemq_mqtt_connack_server_unavailable_sent[$__rate_interval])",
               "intervalFactor": 2,
               "legendFormat": "Connack Server Unavailable",
               "metric": "mqtt_connack_server_unavailable_sent",
@@ -2236,7 +2236,7 @@
               "step": 2
             },
             {
-              "expr": "rate(mqtt_connack_unacceptable_protocol_sent[30s])",
+              "expr": "rate(vernemq_mqtt_connack_unacceptable_protocol_sent[$__rate_interval])",
               "intervalFactor": 2,
               "legendFormat": "Connack Unacceptable Protocol",
               "metric": "mqtt_connack_unacceptable_protocol_sent",
@@ -2311,7 +2311,7 @@
           "steppedLine": false,
           "targets": [
             {
-              "expr": "rate(mqtt_connect_received[30s])",
+              "expr": "rate(vernemq_mqtt_connect_received[$__rate_interval])",
               "intervalFactor": 2,
               "legendFormat": "MQTT CONNECT Received",
               "metric": "mqtt_connect_received",
@@ -2319,7 +2319,7 @@
               "step": 2
             },
             {
-              "expr": "rate(mqtt_connack_accepted_sent[30s])",
+              "expr": "rate(vernemq_mqtt_connack_accepted_sent[$__rate_interval])",
               "intervalFactor": 2,
               "legendFormat": "MQTT CONNACK sent",
               "metric": "mqtt_connack_accepted_sent",
@@ -2404,7 +2404,7 @@
           "steppedLine": false,
           "targets": [
             {
-              "expr": "rate(mqtt_subscribe_received[30s])",
+              "expr": "rate(vernemq_mqtt_subscribe_received[$__rate_interval])",
               "intervalFactor": 2,
               "legendFormat": "Subscribe Received",
               "metric": "mqtt_subscribe_received",
@@ -2412,7 +2412,7 @@
               "step": 2
             },
             {
-              "expr": "rate(mqtt_suback_sent[30s])",
+              "expr": "rate(vernemq_mqtt_suback_sent[$__rate_interval])",
               "intervalFactor": 2,
               "legendFormat": "SUBACK sent",
               "metric": "mqtt_suback_sent",
@@ -2420,7 +2420,7 @@
               "step": 2
             },
             {
-              "expr": "rate(mqtt_subscribe_error[30s])",
+              "expr": "rate(vernemq_mqtt_subscribe_error[$__rate_interval])",
               "intervalFactor": 2,
               "legendFormat": "Subscribe Error",
               "metric": "mqtt_subscribe_error",
@@ -2428,7 +2428,7 @@
               "step": 2
             },
             {
-              "expr": "rate(mqtt_subscribe_auth_error[30s])",
+              "expr": "rate(vernemq_mqtt_subscribe_auth_error[$__rate_interval])",
               "intervalFactor": 2,
               "legendFormat": "Subscribe Auth Error",
               "metric": "mqtt_subscribe_auth_error",
@@ -2501,7 +2501,7 @@
           "steppedLine": false,
           "targets": [
             {
-              "expr": "rate(mqtt_unsubscribe_received[30s])",
+              "expr": "rate(vernemq_mqtt_unsubscribe_received[$__rate_interval])",
               "intervalFactor": 2,
               "legendFormat": "Unsubscribe Received",
               "metric": "mqtt_unsubscribe_received",
@@ -2509,7 +2509,7 @@
               "step": 2
             },
             {
-              "expr": "rate(mqtt_unsuback_sent[30s])",
+              "expr": "rate(vernemq_mqtt_unsuback_sent[$__rate_interval])",
               "intervalFactor": 2,
               "legendFormat": "UNSUBACK sent",
               "metric": "mqtt_unsuback_sent",
@@ -2517,7 +2517,7 @@
               "step": 2
             },
             {
-              "expr": "mqtt_unsubscribe_error",
+              "expr": "vernemq_mqtt_unsubscribe_error",
               "intervalFactor": 2,
               "legendFormat": "Unsubscribe Error",
               "metric": "mqtt_unsubscribe_error",
@@ -2602,7 +2602,7 @@
           "steppedLine": false,
           "targets": [
             {
-              "expr": "rate(mqtt_publish_received[30s])",
+              "expr": "rate(vernemq_mqtt_publish_received[$__rate_interval])",
               "intervalFactor": 2,
               "legendFormat": "PUBLISH Received",
               "metric": "mqtt_publish_received",
@@ -2610,7 +2610,7 @@
               "step": 2
             },
             {
-              "expr": "rate(mqtt_publish_sent[30s])",
+              "expr": "rate(vernemq_mqtt_publish_sent[$__rate_interval])",
               "intervalFactor": 2,
               "legendFormat": "PUBLISH Sent",
               "metric": "mqtt_publish_sent",
@@ -2618,7 +2618,7 @@
               "step": 2
             },
             {
-              "expr": "rate(mqtt_publish_error[30s])",
+              "expr": "rate(vernemq_mqtt_publish_error[$__rate_interval])",
               "intervalFactor": 2,
               "legendFormat": "PUBLISH Error",
               "metric": "mqtt_publish_error",
@@ -2626,7 +2626,7 @@
               "step": 2
             },
             {
-              "expr": "mqtt_publish_auth_error",
+              "expr": "vernemq_mqtt_publish_auth_error",
               "intervalFactor": 2,
               "legendFormat": "PUBLISH Auth Error",
               "metric": "mqtt_publish_auth_error",
@@ -2699,7 +2699,7 @@
           "steppedLine": false,
           "targets": [
             {
-              "expr": "rate(mqtt_puback_received[30s])",
+              "expr": "rate(vernemq_mqtt_puback_received[$__rate_interval])",
               "intervalFactor": 2,
               "legendFormat": "PUBACK Received",
               "metric": "mqtt_puback_received",
@@ -2707,7 +2707,7 @@
               "step": 2
             },
             {
-              "expr": "rate(mqtt_puback_sent[30s])",
+              "expr": "rate(vernemq_mqtt_puback_sent[$__rate_interval])",
               "intervalFactor": 2,
               "legendFormat": "PUBACK Sent",
               "metric": "mqtt_puback_sent",
@@ -2715,7 +2715,7 @@
               "step": 2
             },
             {
-              "expr": "rate(mqtt_puback_invalid_error[30s])",
+              "expr": "rate(vernemq_mqtt_puback_invalid_error[$__rate_interval])",
               "intervalFactor": 2,
               "legendFormat": "PUBACK Invalid",
               "metric": "mqtt_puback_invalid_error",
@@ -2788,7 +2788,7 @@
           "steppedLine": false,
           "targets": [
             {
-              "expr": "rate(mqtt_pubrec_received[30s])",
+              "expr": "rate(vernemq_mqtt_pubrec_received[$__rate_interval])",
               "intervalFactor": 2,
               "legendFormat": "PUBREC Received",
               "metric": "mqtt_pubrec_received",
@@ -2796,7 +2796,7 @@
               "step": 2
             },
             {
-              "expr": "rate(mqtt_pubrec_sent[30s])",
+              "expr": "rate(vernemq_mqtt_pubrec_sent[$__rate_interval])",
               "intervalFactor": 2,
               "legendFormat": "PUBREC Sent",
               "metric": "mqtt_pubrec_sent",
@@ -2804,7 +2804,7 @@
               "step": 2
             },
             {
-              "expr": "rate(mqtt_pubrec_invalid_error[30s])",
+              "expr": "rate(vernemq_mqtt_pubrec_invalid_error[$__rate_interval])",
               "intervalFactor": 2,
               "legendFormat": "PUBREC Invalid",
               "metric": "mqtt_pubrec_invalid_error",
@@ -2877,7 +2877,7 @@
           "steppedLine": false,
           "targets": [
             {
-              "expr": "rate(mqtt_pubrel_received[30s])",
+              "expr": "rate(vernemq_mqtt_pubrel_received[$__rate_interval])",
               "intervalFactor": 2,
               "legendFormat": "PUBREL Received",
               "metric": "mqtt_pubrel_received",
@@ -2885,7 +2885,7 @@
               "step": 2
             },
             {
-              "expr": "rate(mqtt_pubrel_sent[30s])",
+              "expr": "rate(vernemq_mqtt_pubrel_sent[$__rate_interval])",
               "intervalFactor": 2,
               "legendFormat": "PUBREL Sent",
               "metric": "mqtt_pubrel_sent",
@@ -2958,7 +2958,7 @@
           "steppedLine": false,
           "targets": [
             {
-              "expr": "rate(mqtt_pubcomp_received[30s])",
+              "expr": "rate(vernemq_mqtt_pubcomp_received[$__rate_interval])",
               "intervalFactor": 2,
               "legendFormat": "PUBCOMP Received",
               "metric": "mqtt_pubcomp_received",
@@ -2966,7 +2966,7 @@
               "step": 2
             },
             {
-              "expr": "rate(mqtt_pubcomp_sent[30s])",
+              "expr": "rate(vernemq_mqtt_pubcomp_sent[$__rate_interval])",
               "intervalFactor": 2,
               "legendFormat": "PUBCOMP Sent",
               "metric": "mqtt_pubcomp_sent",
@@ -2974,7 +2974,7 @@
               "step": 2
             },
             {
-              "expr": "rate(mqtt_pubcomp_invalid_error[30s])",
+              "expr": "rate(vernemq_mqtt_pubcomp_invalid_error[$__rate_interval])",
               "intervalFactor": 2,
               "legendFormat": "PUBCOMP Invalid",
               "metric": "mqtt_pubcomp_invalid_error",
@@ -3059,7 +3059,7 @@
           "steppedLine": false,
           "targets": [
             {
-              "expr": "rate(mqtt_pingreq_received[30s])",
+              "expr": "rate(vernemq_mqtt_pingreq_received[$__rate_interval])",
               "intervalFactor": 2,
               "legendFormat": "PINGREQ Received",
               "metric": "mqtt_pingreq_received",
@@ -3067,7 +3067,7 @@
               "step": 2
             },
             {
-              "expr": "rate(mqtt_pingresp_sent[30s])",
+              "expr": "rate(vernemq_mqtt_pingresp_sent[$__rate_interval])",
               "intervalFactor": 2,
               "legendFormat": "PINGRESP Sent",
               "metric": "mqtt_pingresp_sent",
@@ -3151,7 +3151,7 @@
           "steppedLine": false,
           "targets": [
             {
-              "expr": "client_expired",
+              "expr": "vernemq_client_expired",
               "intervalFactor": 2,
               "legendFormat": "Expired Clients",
               "metric": "client_expired",
@@ -3223,7 +3223,7 @@
           "steppedLine": false,
           "targets": [
             {
-              "expr": "rate(mqtt_invalid_msg_size_error[30s])",
+              "expr": "rate(vernemq_mqtt_invalid_msg_size_error[$__rate_interval])",
               "intervalFactor": 2,
               "legendFormat": "Invalid Message Size Error",
               "metric": "mqtt_invalid_msg_size_error",

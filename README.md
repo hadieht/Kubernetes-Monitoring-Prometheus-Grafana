@@ -117,7 +117,15 @@ promtool check config --syntax-only out/prometheus/prometheus.yml
 promtool check rules out/prometheus/alerting.rules.yml out/prometheus/recording.rules.yml
 python hack/extract_configmap.py alertmanager/alertmanager-configmap.yaml out/alertmanager
 amtool check-config out/alertmanager/alertmanager.yml
+python hack/dashboard_metrics.py --check hack/known-metrics.txt
 ```
+
+`hack/dashboard_metrics.py` lists every metric name used in the dashboards'
+PromQL. `hack/known-metrics.txt` is the allow-list it checks against: each name
+was confirmed against the live `/metrics` output of the component versions
+used here, the recording rules, or (kubelet only) the Kubernetes v1.35 metrics
+reference. When a dashboard starts using a new metric, confirm the name and add
+it there.
 
 ## Troubleshooting
 
@@ -139,6 +147,10 @@ The JSON files in `GrafanaMonitoringDashboard/` are provisioned into the
 (Dashboards → New → Import). They use the datasource named `prometheus`
 (uid `prometheus`) or a `$datasource` variable. Grafana migrates the older
 dashboard schema and the legacy `graph` panels when it loads them.
+
+The VerneMQ dashboard expects VerneMQ 2.x metric names (`vernemq_` prefix,
+checked against VerneMQ 2.2.1). Add a scrape job, or the `prometheus.io/scrape`
+annotation, for your VerneMQ pods on port 8888.
 
 ![Total and used cluster resources](https://raw.githubusercontent.com/hadieht/kubernetes-monitoring-prometheus-grafana/main/screenshots/total.png)
 ![Pods usage](https://raw.githubusercontent.com/hadieht/kubernetes-monitoring-prometheus-grafana/main/screenshots/pods.png)

@@ -1,0 +1,203 @@
+# Metric names the dashboards are allowed to use. Each was confirmed against
+# the live /metrics output of the listed component, the recording rules in
+# prometheus/prometheus-configmap.yaml, or the Kubernetes v1.35 metrics
+# reference (kubelet metrics; no kubelet was run). Checked by
+# hack/dashboard_metrics.py --check in CI.
+:node_memory_MemAvailable_bytes:sum  # recording rule (prometheus-configmap.yaml)
+apiserver_request:availability30d  # recording rule (prometheus-configmap.yaml)
+apiserver_request_total  # live: kube-apiserver v1.35.12
+cluster_quantile:apiserver_request_sli_duration_seconds:histogram_quantile  # recording rule (prometheus-configmap.yaml)
+code_resource:apiserver_request_total:rate5m  # recording rule (prometheus-configmap.yaml)
+container_cpu_cfs_periods_total  # live: cAdvisor v0.61.1 (= kubelet /metrics/cadvisor)
+container_cpu_cfs_throttled_periods_total  # live: cAdvisor v0.61.1 (= kubelet /metrics/cadvisor)
+container_cpu_usage_seconds_total  # live: cAdvisor v0.61.1 (= kubelet /metrics/cadvisor)
+container_memory_cache  # live: cAdvisor v0.61.1 (= kubelet /metrics/cadvisor)
+container_memory_rss  # live: cAdvisor v0.61.1 (= kubelet /metrics/cadvisor)
+container_memory_swap  # live: cAdvisor v0.61.1 (= kubelet /metrics/cadvisor)
+container_memory_usage_bytes  # live: cAdvisor v0.61.1 (= kubelet /metrics/cadvisor)
+container_memory_working_set_bytes  # live: cAdvisor v0.61.1 (= kubelet /metrics/cadvisor)
+container_network_receive_bytes_total  # live: cAdvisor v0.61.1 (= kubelet /metrics/cadvisor)
+container_network_receive_packets_dropped_total  # live: cAdvisor v0.61.1 (= kubelet /metrics/cadvisor)
+container_network_receive_packets_total  # live: cAdvisor v0.61.1 (= kubelet /metrics/cadvisor)
+container_network_transmit_bytes_total  # live: cAdvisor v0.61.1 (= kubelet /metrics/cadvisor)
+container_network_transmit_packets_dropped_total  # live: cAdvisor v0.61.1 (= kubelet /metrics/cadvisor)
+container_network_transmit_packets_total  # live: cAdvisor v0.61.1 (= kubelet /metrics/cadvisor)
+coredns_cache_entries  # live: CoreDNS v1.15.0
+coredns_cache_hits_total  # live: CoreDNS v1.15.0
+coredns_cache_requests_total  # live: CoreDNS v1.15.0
+coredns_dns_do_requests_total  # live: CoreDNS v1.15.0
+coredns_dns_request_duration_seconds_bucket  # live: CoreDNS v1.15.0
+coredns_dns_request_size_bytes_bucket  # live: CoreDNS v1.15.0
+coredns_dns_requests_total  # live: CoreDNS v1.15.0
+coredns_dns_response_size_bytes_bucket  # live: CoreDNS v1.15.0
+coredns_dns_responses_total  # live: CoreDNS v1.15.0
+go_goroutines  # live: kube-apiserver v1.35.12, kube-scheduler v1.35.12, kube-controller-manager v1.35.12, kube-proxy v1.35.12, node-exporter v1.13.1, CoreDNS v1.15.0, cAdvisor v0.61.1 (= kubelet /metrics/cadvisor), Prometheus v3.17.0
+instance:node_cpu_utilisation:rate1m  # recording rule (prometheus-configmap.yaml)
+instance:node_load1_per_cpu:ratio  # recording rule (prometheus-configmap.yaml)
+instance:node_memory_utilisation:ratio  # recording rule (prometheus-configmap.yaml)
+instance:node_network_receive_bytes_excluding_lo:rate1m  # recording rule (prometheus-configmap.yaml)
+instance:node_network_receive_drop_excluding_lo:rate1m  # recording rule (prometheus-configmap.yaml)
+instance:node_network_transmit_bytes_excluding_lo:rate1m  # recording rule (prometheus-configmap.yaml)
+instance:node_network_transmit_drop_excluding_lo:rate1m  # recording rule (prometheus-configmap.yaml)
+instance:node_num_cpu:sum  # recording rule (prometheus-configmap.yaml)
+instance:node_vmstat_pgmajfault:rate1m  # recording rule (prometheus-configmap.yaml)
+instance_device:node_disk_io_time_seconds:rate1m  # recording rule (prometheus-configmap.yaml)
+instance_device:node_disk_io_time_weighted_seconds:rate1m  # recording rule (prometheus-configmap.yaml)
+kube_node_status_allocatable  # live: kube-state-metrics v2.21.0
+kube_pod_container_resource_limits  # live: kube-state-metrics v2.21.0
+kube_pod_container_resource_requests  # live: kube-state-metrics v2.21.0
+kube_pod_info  # live: kube-state-metrics v2.21.0
+kube_pod_owner  # live: kube-state-metrics v2.21.0
+kube_resourcequota  # live: kube-state-metrics v2.21.0
+kube_statefulset_metadata_generation  # live: kube-state-metrics v2.21.0
+kube_statefulset_replicas  # live: kube-state-metrics v2.21.0
+kube_statefulset_status_observed_generation  # live: kube-state-metrics v2.21.0
+kube_statefulset_status_replicas  # live: kube-state-metrics v2.21.0
+kube_statefulset_status_replicas_current  # live: kube-state-metrics v2.21.0
+kube_statefulset_status_replicas_ready  # live: kube-state-metrics v2.21.0
+kube_statefulset_status_replicas_updated  # live: kube-state-metrics v2.21.0
+kubelet_cgroup_manager_duration_seconds_bucket  # Kubernetes v1.35 metrics reference (alpha)
+kubelet_cgroup_manager_duration_seconds_count  # Kubernetes v1.35 metrics reference (alpha)
+kubelet_pleg_relist_duration_seconds_bucket  # Kubernetes v1.35 metrics reference (alpha)
+kubelet_pleg_relist_duration_seconds_count  # Kubernetes v1.35 metrics reference (alpha)
+kubelet_pleg_relist_interval_seconds_bucket  # Kubernetes v1.35 metrics reference (alpha)
+kubelet_pod_start_duration_seconds_bucket  # Kubernetes v1.35 metrics reference (alpha)
+kubelet_pod_start_duration_seconds_count  # Kubernetes v1.35 metrics reference (alpha)
+kubelet_pod_worker_duration_seconds_bucket  # Kubernetes v1.35 metrics reference (alpha)
+kubelet_pod_worker_duration_seconds_count  # Kubernetes v1.35 metrics reference (alpha)
+kubelet_running_containers  # Kubernetes v1.35 metrics reference (alpha)
+kubelet_running_pods  # Kubernetes v1.35 metrics reference (alpha)
+kubelet_runtime_operations_duration_seconds_bucket  # Kubernetes v1.35 metrics reference (alpha)
+kubelet_runtime_operations_errors_total  # Kubernetes v1.35 metrics reference (alpha)
+kubelet_runtime_operations_total  # Kubernetes v1.35 metrics reference (alpha)
+kubelet_volume_stats_available_bytes  # Kubernetes v1.35 metrics reference (alpha)
+kubelet_volume_stats_capacity_bytes  # Kubernetes v1.35 metrics reference (alpha)
+kubelet_volume_stats_inodes  # Kubernetes v1.35 metrics reference (alpha)
+kubelet_volume_stats_inodes_used  # Kubernetes v1.35 metrics reference (alpha)
+kubeproxy_network_programming_duration_seconds_bucket  # Kubernetes v1.35 metrics reference (alpha)
+kubeproxy_network_programming_duration_seconds_count  # Kubernetes v1.35 metrics reference (alpha)
+kubeproxy_sync_proxy_rules_duration_seconds_bucket  # live: kube-proxy v1.35.12
+kubeproxy_sync_proxy_rules_duration_seconds_count  # live: kube-proxy v1.35.12
+namespace_workload_pod:kube_pod_owner:relabel  # recording rule (prometheus-configmap.yaml)
+node_cpu_seconds_total  # live: node-exporter v1.13.1
+node_disk_io_time_seconds_total  # live: node-exporter v1.13.1
+node_disk_read_bytes_total  # live: node-exporter v1.13.1
+node_disk_written_bytes_total  # live: node-exporter v1.13.1
+node_exporter_build_info  # live: node-exporter v1.13.1
+node_filesystem_avail_bytes  # live: node-exporter v1.13.1
+node_filesystem_size_bytes  # live: node-exporter v1.13.1
+node_load1  # live: node-exporter v1.13.1
+node_load15  # live: node-exporter v1.13.1
+node_load5  # live: node-exporter v1.13.1
+node_memory_Buffers_bytes  # live: node-exporter v1.13.1
+node_memory_Cached_bytes  # live: node-exporter v1.13.1
+node_memory_MemAvailable_bytes  # live: node-exporter v1.13.1
+node_memory_MemFree_bytes  # live: node-exporter v1.13.1
+node_memory_MemTotal_bytes  # live: node-exporter v1.13.1
+node_namespace_pod_container:container_cpu_usage_seconds_total:sum_rate  # recording rule (prometheus-configmap.yaml)
+node_namespace_pod_container:container_memory_cache  # recording rule (prometheus-configmap.yaml)
+node_namespace_pod_container:container_memory_rss  # recording rule (prometheus-configmap.yaml)
+node_namespace_pod_container:container_memory_swap  # recording rule (prometheus-configmap.yaml)
+node_namespace_pod_container:container_memory_working_set_bytes  # recording rule (prometheus-configmap.yaml)
+node_netstat_TcpExt_TCPSynRetrans  # live: node-exporter v1.13.1
+node_netstat_Tcp_OutSegs  # live: node-exporter v1.13.1
+node_netstat_Tcp_RetransSegs  # live: node-exporter v1.13.1
+node_network_receive_bytes_total  # live: node-exporter v1.13.1
+node_network_transmit_bytes_total  # live: node-exporter v1.13.1
+process_cpu_seconds_total  # live: kube-apiserver v1.35.12, kube-scheduler v1.35.12, kube-controller-manager v1.35.12, kube-proxy v1.35.12, node-exporter v1.13.1, CoreDNS v1.15.0, cAdvisor v0.61.1 (= kubelet /metrics/cadvisor), Prometheus v3.17.0
+process_resident_memory_bytes  # live: kube-apiserver v1.35.12, kube-scheduler v1.35.12, kube-controller-manager v1.35.12, kube-proxy v1.35.12, node-exporter v1.13.1, CoreDNS v1.15.0, cAdvisor v0.61.1 (= kubelet /metrics/cadvisor), Prometheus v3.17.0
+process_start_time_seconds  # live: kube-apiserver v1.35.12, kube-scheduler v1.35.12, kube-controller-manager v1.35.12, kube-proxy v1.35.12, node-exporter v1.13.1, CoreDNS v1.15.0, cAdvisor v0.61.1 (= kubelet /metrics/cadvisor), Prometheus v3.17.0
+prometheus_build_info  # live: Prometheus v3.17.0
+prometheus_engine_query_duration_seconds  # live: Prometheus v3.17.0
+prometheus_engine_query_duration_seconds_count  # live: Prometheus v3.17.0
+prometheus_sd_discovered_targets  # live: Prometheus v3.17.0
+prometheus_target_interval_length_seconds_count  # live: Prometheus v3.17.0
+prometheus_target_interval_length_seconds_sum  # live: Prometheus v3.17.0
+prometheus_target_scrapes_exceeded_sample_limit_total  # live: Prometheus v3.17.0
+prometheus_target_scrapes_sample_duplicate_timestamp_total  # live: Prometheus v3.17.0
+prometheus_target_scrapes_sample_out_of_bounds_total  # live: Prometheus v3.17.0
+prometheus_target_scrapes_sample_out_of_order_total  # live: Prometheus v3.17.0
+prometheus_target_sync_length_seconds_sum  # live: Prometheus v3.17.0
+prometheus_tsdb_head_chunks  # live: Prometheus v3.17.0
+prometheus_tsdb_head_samples_appended_total  # live: Prometheus v3.17.0
+prometheus_tsdb_head_series  # live: Prometheus v3.17.0
+rest_client_request_duration_seconds_bucket  # live: kube-apiserver v1.35.12, kube-scheduler v1.35.12, kube-controller-manager v1.35.12, kube-proxy v1.35.12
+rest_client_requests_total  # live: kube-apiserver v1.35.12, kube-scheduler v1.35.12, kube-controller-manager v1.35.12, kube-proxy v1.35.12
+scheduler_framework_extension_point_duration_seconds_bucket  # live: kube-scheduler v1.35.12
+scheduler_framework_extension_point_duration_seconds_count  # live: kube-scheduler v1.35.12
+scheduler_scheduling_algorithm_duration_seconds_bucket  # live: kube-scheduler v1.35.12
+scheduler_scheduling_algorithm_duration_seconds_count  # live: kube-scheduler v1.35.12
+scheduler_scheduling_attempt_duration_seconds_bucket  # live: kube-scheduler v1.35.12
+scheduler_scheduling_attempt_duration_seconds_count  # live: kube-scheduler v1.35.12
+storage_operation_duration_seconds_bucket  # Kubernetes v1.35 metrics reference (alpha)
+storage_operation_duration_seconds_count  # Kubernetes v1.35 metrics reference (alpha)
+up  # live: kube-apiserver v1.35.12, kube-scheduler v1.35.12, kube-controller-manager v1.35.12, kube-proxy v1.35.12, kube-state-metrics v2.21.0, node-exporter v1.13.1, CoreDNS v1.15.0, cAdvisor v0.61.1 (= kubelet /metrics/cadvisor), Prometheus v3.17.0, VerneMQ 2.2.1
+vernemq_bytes_received  # live: VerneMQ 2.2.1
+vernemq_bytes_sent  # live: VerneMQ 2.2.1
+vernemq_client_expired  # live: VerneMQ 2.2.1
+vernemq_cluster_bytes_dropped  # live: VerneMQ 2.2.1
+vernemq_cluster_bytes_received  # live: VerneMQ 2.2.1
+vernemq_cluster_bytes_sent  # live: VerneMQ 2.2.1
+vernemq_mqtt_connack_accepted_sent  # live: VerneMQ 2.2.1
+vernemq_mqtt_connack_bad_credentials_sent  # live: VerneMQ 2.2.1
+vernemq_mqtt_connack_identifier_rejected_sent  # live: VerneMQ 2.2.1
+vernemq_mqtt_connack_not_authorized_sent  # live: VerneMQ 2.2.1
+vernemq_mqtt_connack_server_unavailable_sent  # live: VerneMQ 2.2.1
+vernemq_mqtt_connack_unacceptable_protocol_sent  # live: VerneMQ 2.2.1
+vernemq_mqtt_connect_received  # live: VerneMQ 2.2.1
+vernemq_mqtt_invalid_msg_size_error  # live: VerneMQ 2.2.1
+vernemq_mqtt_pingreq_received  # live: VerneMQ 2.2.1
+vernemq_mqtt_pingresp_sent  # live: VerneMQ 2.2.1
+vernemq_mqtt_puback_invalid_error  # live: VerneMQ 2.2.1
+vernemq_mqtt_puback_received  # live: VerneMQ 2.2.1
+vernemq_mqtt_puback_sent  # live: VerneMQ 2.2.1
+vernemq_mqtt_pubcomp_invalid_error  # live: VerneMQ 2.2.1
+vernemq_mqtt_pubcomp_received  # live: VerneMQ 2.2.1
+vernemq_mqtt_pubcomp_sent  # live: VerneMQ 2.2.1
+vernemq_mqtt_publish_auth_error  # live: VerneMQ 2.2.1
+vernemq_mqtt_publish_error  # live: VerneMQ 2.2.1
+vernemq_mqtt_publish_received  # live: VerneMQ 2.2.1
+vernemq_mqtt_publish_sent  # live: VerneMQ 2.2.1
+vernemq_mqtt_pubrec_invalid_error  # live: VerneMQ 2.2.1
+vernemq_mqtt_pubrec_received  # live: VerneMQ 2.2.1
+vernemq_mqtt_pubrec_sent  # live: VerneMQ 2.2.1
+vernemq_mqtt_pubrel_received  # live: VerneMQ 2.2.1
+vernemq_mqtt_pubrel_sent  # live: VerneMQ 2.2.1
+vernemq_mqtt_suback_sent  # live: VerneMQ 2.2.1
+vernemq_mqtt_subscribe_auth_error  # live: VerneMQ 2.2.1
+vernemq_mqtt_subscribe_error  # live: VerneMQ 2.2.1
+vernemq_mqtt_subscribe_received  # live: VerneMQ 2.2.1
+vernemq_mqtt_unsuback_sent  # live: VerneMQ 2.2.1
+vernemq_mqtt_unsubscribe_error  # live: VerneMQ 2.2.1
+vernemq_mqtt_unsubscribe_received  # live: VerneMQ 2.2.1
+vernemq_queue_message_drop  # live: VerneMQ 2.2.1
+vernemq_queue_message_in  # live: VerneMQ 2.2.1
+vernemq_queue_message_out  # live: VerneMQ 2.2.1
+vernemq_queue_message_unhandled  # live: VerneMQ 2.2.1
+vernemq_queue_processes  # live: VerneMQ 2.2.1
+vernemq_queue_setup  # live: VerneMQ 2.2.1
+vernemq_queue_teardown  # live: VerneMQ 2.2.1
+vernemq_retain_memory  # live: VerneMQ 2.2.1
+vernemq_retain_messages  # live: VerneMQ 2.2.1
+vernemq_router_memory  # live: VerneMQ 2.2.1
+vernemq_router_subscriptions  # live: VerneMQ 2.2.1
+vernemq_socket_close  # live: VerneMQ 2.2.1
+vernemq_socket_error  # live: VerneMQ 2.2.1
+vernemq_socket_open  # live: VerneMQ 2.2.1
+vernemq_system_context_switches  # live: VerneMQ 2.2.1
+vernemq_system_gc_count  # live: VerneMQ 2.2.1
+vernemq_system_io_in  # live: VerneMQ 2.2.1
+vernemq_system_io_out  # live: VerneMQ 2.2.1
+vernemq_system_reductions  # live: VerneMQ 2.2.1
+vernemq_system_run_queue  # live: VerneMQ 2.2.1
+vernemq_system_utilization  # live: VerneMQ 2.2.1
+vernemq_system_utilization_scheduler_1  # live: VerneMQ 2.2.1
+vernemq_system_utilization_scheduler_2  # live: VerneMQ 2.2.1
+vernemq_system_utilization_scheduler_3  # live: VerneMQ 2.2.1
+vernemq_system_utilization_scheduler_4  # live: VerneMQ 2.2.1
+vernemq_system_wallclock  # live: VerneMQ 2.2.1
+vernemq_system_words_reclaimed_by_gc  # live: VerneMQ 2.2.1
+volume_manager_total_volumes  # Kubernetes v1.35 metrics reference (alpha)
+workqueue_adds_total  # live: kube-apiserver v1.35.12, kube-scheduler v1.35.12, kube-controller-manager v1.35.12
+workqueue_depth  # live: kube-apiserver v1.35.12, kube-scheduler v1.35.12, kube-controller-manager v1.35.12
+workqueue_queue_duration_seconds_bucket  # live: kube-apiserver v1.35.12, kube-scheduler v1.35.12, kube-controller-manager v1.35.12

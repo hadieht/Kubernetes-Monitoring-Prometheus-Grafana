@@ -26,7 +26,7 @@ jobs:
           python-version: "3.13"
 
       - name: Install yamllint and PyYAML
-        run: pip install yamllint pyyaml
+        run: pip install yamllint==1.38.0 pyyaml==6.0.5
 
       - name: yamllint
         run: yamllint --strict .
@@ -36,6 +36,9 @@ jobs:
           for f in GrafanaMonitoringDashboard/*.json; do
             jq empty "$f" || { echo "invalid JSON: $f"; exit 1; }
           done
+
+      - name: Dashboard metric names
+        run: python hack/dashboard_metrics.py --check hack/known-metrics.txt
 
       - name: Render kustomization
         run: kubectl kustomize . > rendered.yaml

@@ -1,212 +1,541 @@
+---
 apiVersion: v1
 kind: ConfigMap
 metadata:
   name: prometheus-server-conf
-  labels:
-    name: prometheus-server-conf
   namespace: monitoring
+  labels:
+    app.kubernetes.io/name: prometheus
 data:
-  prometheus.rules: |-
-    groups:
-    - name: devopscube alert
-      rules:
-
-      - alert: InstanceDown
-        expr: up == 0
-        for: 1m
-        annotations:
-          title: 'Instance {{ $labels.instance }} down'
-          description: '{{ $labels.instance }} of job {{ $labels.job }} has been down for more than 1 minute.'
-        labels:
-            severity: critical
-
-      - alert: NodeCPUUsage
-        expr: (100 - (avg by (instance) (irate(node_cpu{name="node-exporter",mode="idle"}[5m])) * 100)) > 75
-        for: 2m
-        annotations:
-          title: '{{$labels.instance}}: High CPU usage detected'
-          description: '{{$labels.instance}}: CPU usage is above 75% (current value is: {{ $value }})'
-        labels:
-            severity: warning
-
-      - alert: NodeLoadAverage
-        expr: (node_load5 / count without (cpu, mode) (node_cpu{mode="system"})) > 1
-        for: 2m
-        annotations:
-          title: '{{$labels.instance}}: High LA detected'
-          description: '{{$labels.instance}}: LA is high'
-        labels:
-            severity: warning
-   
-      - alert: NodeSwapUsage
-        expr: (((node_memory_SwapTotal-node_memory_SwapFree)/node_memory_SwapTotal)*100) > 75
-        for: 2m
-        annotations:
-          title: '{{$labels.instance}}: Swap usage detected'
-          description: '{{$labels.instance}}: Swap usage usage is above 75% (current value is: {{ $value }})'
-        labels:
-            severity: warning
-
-      - alert: NodeMemoryUsage
-        expr: (((node_memory_MemTotal-node_memory_MemFree-node_memory_Cached)/(node_memory_MemTotal)*100)) > 75
-        for: 2m
-        annotations:
-          title: '{{$labels.instance}}: High memory usage detected'
-          description: '{{$labels.instance}}: Memory usage is above 75% (current value is: {{ $value }})'
-        labels:
-            severity: critical
-
-      - alert: NodeLowRootDisk
-        expr: ((node_filesystem_size{mountpoint="/root-disk"} - node_filesystem_free{mountpoint="/root-disk"} ) / node_filesystem_size{mountpoint="/root-disk"} * 100) > 75
-        for: 2m
-        annotations:
-          title: '{{$labels.instance}}: Low root disk space'
-          description: '{{$labels.instance}}: Root disk usage is above 75% (current value is: {{ $value }})'
-        labels:
-            severity: warning            
-
-      - alert: NodeLowDataDisk
-        expr: ((node_filesystem_size{mountpoint="/data-disk"} - node_filesystem_free{mountpoint="/data-disk"} ) / node_filesystem_size{mountpoint="/data-disk"} * 100) > 75
-        for: 2m
-        annotations:
-          title: '{{$labels.instance}}: Low data disk space'
-          description: '{{$labels.instance}}: Data disk usage is above 75% (current value is: {{ $value }})'
-        labels:
-            severity: critical          
-
+  # Job names follow the kubernetes-mixin conventions (apiserver, kubelet,
+  # kube-state-metrics, node-exporter, ...) because the dashboards in
+  # GrafanaMonitoringDashboard/ select on them.
   prometheus.yml: |-
     global:
-      scrape_interval: 5s
-      evaluation_interval: 5s
+      scrape_interval: 30s
+      scrape_timeout: 10s
+      evaluation_interval: 30s
+
+    # Relative paths are resolved against the directory of this file.
     rule_files:
-      - /etc/prometheus/prometheus.rules
+      - alerting.rules.yml
+      - recording.rules.yml
+
     alerting:
       alertmanagers:
-      - scheme: http
-        static_configs:
-        - targets:
-          - "alertmanager.monitoring.svc:9093"
+        - scheme: http
+          api_version: v2
+          static_configs:
+            - targets:
+                - alertmanager.monitoring.svc:9093
 
     scrape_configs:
-      - job_name: 'kubernetes-apiservers'
-
-        kubernetes_sd_configs:
-        - role: endpoints
-        scheme: https
-
-        tls_config:
-          ca_file: /var/run/secrets/kubernetes.io/serviceaccount/ca.crt
-        bearer_token_file: /var/run/secrets/kubernetes.io/serviceaccount/token
-
-        relabel_configs:
-        - source_labels: [__meta_kubernetes_namespace, __meta_kubernetes_service_name, __meta_kubernetes_endpoint_port_name]
-          action: keep
-          regex: default;kubernetes;https
-
-      - job_name: 'kubernetes-nodes'
-
-        scheme: https
-
-        tls_config:
-          ca_file: /var/run/secrets/kubernetes.io/serviceaccount/ca.crt
-        bearer_token_file: /var/run/secrets/kubernetes.io/serviceaccount/token
-
-        kubernetes_sd_configs:
-        - role: node
-
-        relabel_configs:
-        - action: labelmap
-          regex: __meta_kubernetes_node_label_(.+)
-        - target_label: __address__
-          replacement: kubernetes.default.svc:443
-        - source_labels: [__meta_kubernetes_node_name]
-          regex: (.+)
-          target_label: __metrics_path__
-          replacement: /api/v1/nodes/${1}/proxy/metrics
-
-      
-      - job_name: 'kubernetes-pods'
-
-        kubernetes_sd_configs:
-        - role: pod
-
-        relabel_configs:
-        - source_labels: [__meta_kubernetes_pod_annotation_prometheus_io_scrape]
-          action: keep
-          regex: true
-        - source_labels: [__meta_kubernetes_pod_annotation_prometheus_io_path]
-          action: replace
-          target_label: __metrics_path__
-          regex: (.+)
-        - source_labels: [__address__, __meta_kubernetes_pod_annotation_prometheus_io_port]
-          action: replace
-          regex: ([^:]+)(?::\d+)?;(\d+)
-          replacement: $1:$2
-          target_label: __address__
-        - action: labelmap
-          regex: __meta_kubernetes_pod_label_(.+)
-        - source_labels: [__meta_kubernetes_namespace]
-          action: replace
-          target_label: kubernetes_namespace
-        - source_labels: [__meta_kubernetes_pod_name]
-          action: replace
-          target_label: kubernetes_pod_name
-      
-      - job_name: 'kube-state-metrics'
+      - job_name: prometheus
         static_configs:
-          - targets: ['kube-state-metrics.kube-system.svc.cluster.local:8080']
+          - targets: ['localhost:9090']
 
-      - job_name: 'kubernetes-cadvisor'
+      - job_name: alertmanager
+        kubernetes_sd_configs:
+          - role: endpointslice
+            namespaces:
+              names: [monitoring]
+        relabel_configs:
+          - source_labels: [__meta_kubernetes_service_name, __meta_kubernetes_endpointslice_port_name]
+            action: keep
+            regex: alertmanager;http
+          - source_labels: [__meta_kubernetes_pod_name]
+            target_label: pod
 
+      # Grafana's own /metrics (used by the "Grafana / Self-Monitoring" dashboard).
+      - job_name: grafana
+        kubernetes_sd_configs:
+          - role: endpointslice
+            namespaces:
+              names: [monitoring]
+        relabel_configs:
+          - source_labels: [__meta_kubernetes_service_name, __meta_kubernetes_endpointslice_port_name]
+            action: keep
+            regex: grafana;http
+          - source_labels: [__meta_kubernetes_pod_name]
+            target_label: pod
+
+      - job_name: apiserver
+        kubernetes_sd_configs:
+          - role: endpointslice
+            namespaces:
+              names: [default]
         scheme: https
-
         tls_config:
           ca_file: /var/run/secrets/kubernetes.io/serviceaccount/ca.crt
-        bearer_token_file: /var/run/secrets/kubernetes.io/serviceaccount/token
-
-        kubernetes_sd_configs:
-        - role: node
-
+        authorization:
+          credentials_file: /var/run/secrets/kubernetes.io/serviceaccount/token
         relabel_configs:
-        - action: labelmap
-          regex: __meta_kubernetes_node_label_(.+)
-        - target_label: __address__
-          replacement: kubernetes.default.svc:443
-        - source_labels: [__meta_kubernetes_node_name]
-          regex: (.+)
-          target_label: __metrics_path__
-          replacement: /api/v1/nodes/${1}/proxy/metrics/cadvisor
-      
-         
-      - job_name: 'kubernetes-service-endpoints'
+          - source_labels: [__meta_kubernetes_service_name, __meta_kubernetes_endpointslice_port_name]
+            action: keep
+            regex: kubernetes;https
 
+      # Kubelet metrics, scraped through the API server proxy so no node port
+      # has to be reachable from the Prometheus pod.
+      - job_name: kubelet
+        scheme: https
+        tls_config:
+          ca_file: /var/run/secrets/kubernetes.io/serviceaccount/ca.crt
+        authorization:
+          credentials_file: /var/run/secrets/kubernetes.io/serviceaccount/token
         kubernetes_sd_configs:
-        - role: endpoints
-
+          - role: node
         relabel_configs:
-        - source_labels: [__meta_kubernetes_service_annotation_prometheus_io_scrape]
-          action: keep
-          regex: true
-        - source_labels: [__meta_kubernetes_service_annotation_prometheus_io_scheme]
-          action: replace
-          target_label: __scheme__
-          regex: (https?)
-        - source_labels: [__meta_kubernetes_service_annotation_prometheus_io_path]
-          action: replace
-          target_label: __metrics_path__
-          regex: (.+)
-        - source_labels: [__address__, __meta_kubernetes_service_annotation_prometheus_io_port]
-          action: replace
-          target_label: __address__
-          regex: ([^:]+)(?::\d+)?;(\d+)
-          replacement: $1:$2
-        - action: labelmap
-          regex: __meta_kubernetes_service_label_(.+)
-        - source_labels: [__meta_kubernetes_namespace]
-          action: replace
-          target_label: kubernetes_namespace
-        - source_labels: [__meta_kubernetes_service_name]
-          action: replace
-          target_label: kubernetes_name
+          - action: labelmap
+            regex: __meta_kubernetes_node_label_(.+)
+          - source_labels: [__meta_kubernetes_node_name]
+            target_label: node
+          - target_label: __address__
+            replacement: kubernetes.default.svc:443
+          - source_labels: [__meta_kubernetes_node_name]
+            regex: (.+)
+            target_label: __metrics_path__
+            replacement: /api/v1/nodes/${1}/proxy/metrics
+          - target_label: metrics_path
+            replacement: /metrics
 
- 
+      # Container metrics come from the cAdvisor built into the kubelet
+      # (/metrics/cadvisor). A standalone cAdvisor on port 4194 is not needed.
+      - job_name: kubelet-cadvisor
+        scheme: https
+        tls_config:
+          ca_file: /var/run/secrets/kubernetes.io/serviceaccount/ca.crt
+        authorization:
+          credentials_file: /var/run/secrets/kubernetes.io/serviceaccount/token
+        kubernetes_sd_configs:
+          - role: node
+        relabel_configs:
+          - action: labelmap
+            regex: __meta_kubernetes_node_label_(.+)
+          - source_labels: [__meta_kubernetes_node_name]
+            target_label: node
+          - target_label: __address__
+            replacement: kubernetes.default.svc:443
+          - source_labels: [__meta_kubernetes_node_name]
+            regex: (.+)
+            target_label: __metrics_path__
+            replacement: /api/v1/nodes/${1}/proxy/metrics/cadvisor
+          - target_label: job
+            replacement: kubelet
+          - target_label: metrics_path
+            replacement: /metrics/cadvisor
+
+      - job_name: kube-state-metrics
+        honor_labels: true
+        static_configs:
+          - targets: ['kube-state-metrics.monitoring.svc:8080']
+
+      - job_name: node-exporter
+        kubernetes_sd_configs:
+          - role: pod
+            namespaces:
+              names: [monitoring]
+        relabel_configs:
+          - source_labels: [__meta_kubernetes_pod_label_app_kubernetes_io_name, __meta_kubernetes_pod_container_port_name]
+            action: keep
+            regex: node-exporter;metrics
+          - source_labels: [__meta_kubernetes_pod_node_name]
+            target_label: instance
+          - source_labels: [__meta_kubernetes_pod_node_name]
+            target_label: node
+          - source_labels: [__meta_kubernetes_namespace]
+            target_label: namespace
+          - source_labels: [__meta_kubernetes_pod_name]
+            target_label: pod
+
+      - job_name: coredns
+        kubernetes_sd_configs:
+          - role: endpointslice
+            namespaces:
+              names: [kube-system]
+        relabel_configs:
+          - source_labels: [__meta_kubernetes_service_name, __meta_kubernetes_endpointslice_port_name]
+            action: keep
+            regex: kube-dns;metrics
+          - source_labels: [__meta_kubernetes_pod_name]
+            target_label: pod
+
+      # Control-plane components. On many managed clusters (EKS, GKE, AKS)
+      # these endpoints are not reachable; on kubeadm clusters they listen on
+      # 127.0.0.1 by default (set --bind-address=0.0.0.0 to scrape them).
+      - job_name: kube-scheduler
+        scheme: https
+        tls_config:
+          insecure_skip_verify: true
+        authorization:
+          credentials_file: /var/run/secrets/kubernetes.io/serviceaccount/token
+        kubernetes_sd_configs:
+          - role: pod
+            namespaces:
+              names: [kube-system]
+        relabel_configs:
+          - source_labels: [__meta_kubernetes_pod_label_component]
+            action: keep
+            regex: kube-scheduler
+          - source_labels: [__meta_kubernetes_pod_ip]
+            target_label: __address__
+            replacement: $1:10259
+          - source_labels: [__meta_kubernetes_pod_name]
+            target_label: pod
+
+      - job_name: kube-controller-manager
+        scheme: https
+        tls_config:
+          insecure_skip_verify: true
+        authorization:
+          credentials_file: /var/run/secrets/kubernetes.io/serviceaccount/token
+        kubernetes_sd_configs:
+          - role: pod
+            namespaces:
+              names: [kube-system]
+        relabel_configs:
+          - source_labels: [__meta_kubernetes_pod_label_component]
+            action: keep
+            regex: kube-controller-manager
+          - source_labels: [__meta_kubernetes_pod_ip]
+            target_label: __address__
+            replacement: $1:10257
+          - source_labels: [__meta_kubernetes_pod_name]
+            target_label: pod
+
+      - job_name: kube-proxy
+        kubernetes_sd_configs:
+          - role: pod
+            namespaces:
+              names: [kube-system]
+        relabel_configs:
+          - source_labels: [__meta_kubernetes_pod_label_k8s_app]
+            action: keep
+            regex: kube-proxy
+          - source_labels: [__meta_kubernetes_pod_ip]
+            target_label: __address__
+            replacement: $1:10249
+          - source_labels: [__meta_kubernetes_pod_node_name]
+            target_label: instance
+
+      # Opt-in scraping of any pod annotated with prometheus.io/scrape: "true"
+      - job_name: kubernetes-pods
+        kubernetes_sd_configs:
+          - role: pod
+        relabel_configs:
+          - source_labels: [__meta_kubernetes_pod_annotation_prometheus_io_scrape]
+            action: keep
+            regex: "true"
+          - source_labels: [__meta_kubernetes_pod_annotation_prometheus_io_path]
+            target_label: __metrics_path__
+            regex: (.+)
+          - source_labels: [__address__, __meta_kubernetes_pod_annotation_prometheus_io_port]
+            regex: ([^:]+)(?::\d+)?;(\d+)
+            replacement: $1:$2
+            target_label: __address__
+          - action: labelmap
+            regex: __meta_kubernetes_pod_label_(.+)
+          - source_labels: [__meta_kubernetes_namespace]
+            target_label: namespace
+          - source_labels: [__meta_kubernetes_pod_name]
+            target_label: pod
+
+      # Opt-in scraping of any service annotated with prometheus.io/scrape: "true"
+      - job_name: kubernetes-service-endpoints
+        kubernetes_sd_configs:
+          - role: endpointslice
+        relabel_configs:
+          - source_labels: [__meta_kubernetes_service_annotation_prometheus_io_scrape]
+            action: keep
+            regex: "true"
+          - source_labels: [__meta_kubernetes_service_annotation_prometheus_io_scheme]
+            target_label: __scheme__
+            regex: (https?)
+          - source_labels: [__meta_kubernetes_service_annotation_prometheus_io_path]
+            target_label: __metrics_path__
+            regex: (.+)
+          - source_labels: [__address__, __meta_kubernetes_service_annotation_prometheus_io_port]
+            target_label: __address__
+            regex: ([^:]+)(?::\d+)?;(\d+)
+            replacement: $1:$2
+          - action: labelmap
+            regex: __meta_kubernetes_service_label_(.+)
+          - source_labels: [__meta_kubernetes_namespace]
+            target_label: namespace
+          - source_labels: [__meta_kubernetes_service_name]
+            target_label: service
+
+  alerting.rules.yml: |-
+    groups:
+      - name: node.alerts
+        rules:
+          - alert: InstanceDown
+            expr: up == 0
+            for: 5m
+            labels:
+              severity: critical
+            annotations:
+              summary: 'Instance {{ $labels.instance }} down'
+              description: '{{ $labels.instance }} of job {{ $labels.job }} has been down for more than 5 minutes.'
+
+          - alert: NodeCPUUsage
+            expr: (1 - avg by (instance) (rate(node_cpu_seconds_total{job="node-exporter", mode="idle"}[5m]))) * 100 > 75
+            for: 5m
+            labels:
+              severity: warning
+            annotations:
+              summary: '{{ $labels.instance }}: High CPU usage detected'
+              description: '{{ $labels.instance }}: CPU usage is above 75% (current value is: {{ $value }})'
+
+          - alert: NodeLoadAverage
+            expr: node_load5{job="node-exporter"} / on (instance) count by (instance) (node_cpu_seconds_total{job="node-exporter", mode="idle"}) > 1
+            for: 5m
+            labels:
+              severity: warning
+            annotations:
+              summary: '{{ $labels.instance }}: High load average detected'
+              description: '{{ $labels.instance }}: 5m load average per CPU is above 1 (current value is: {{ $value }})'
+
+          - alert: NodeSwapUsage
+            expr: (1 - node_memory_SwapFree_bytes{job="node-exporter"} / node_memory_SwapTotal_bytes{job="node-exporter"}) * 100 > 75 and node_memory_SwapTotal_bytes{job="node-exporter"} > 0
+            for: 5m
+            labels:
+              severity: warning
+            annotations:
+              summary: '{{ $labels.instance }}: Swap usage detected'
+              description: '{{ $labels.instance }}: Swap usage is above 75% (current value is: {{ $value }})'
+
+          - alert: NodeMemoryUsage
+            expr: (1 - node_memory_MemAvailable_bytes{job="node-exporter"} / node_memory_MemTotal_bytes{job="node-exporter"}) * 100 > 75
+            for: 5m
+            labels:
+              severity: critical
+            annotations:
+              summary: '{{ $labels.instance }}: High memory usage detected'
+              description: '{{ $labels.instance }}: Memory usage is above 75% (current value is: {{ $value }})'
+
+          # Replaces the old NodeLowRootDisk/NodeLowDataDisk rules, which were
+          # tied to the /root-disk and /data-disk hostPath mounts.
+          - alert: NodeLowDiskSpace
+            expr: (1 - node_filesystem_avail_bytes{job="node-exporter", fstype!~"tmpfs|overlay|squashfs|ramfs|nsfs"} / node_filesystem_size_bytes{job="node-exporter", fstype!~"tmpfs|overlay|squashfs|ramfs|nsfs"}) * 100 > 75 and node_filesystem_readonly{job="node-exporter"} == 0
+            for: 5m
+            labels:
+              severity: warning
+            annotations:
+              summary: '{{ $labels.instance }}: Low disk space on {{ $labels.mountpoint }}'
+              description: '{{ $labels.instance }}: Disk usage on {{ $labels.mountpoint }} is above 75% (current value is: {{ $value }})'
+
+      - name: kubernetes.alerts
+        rules:
+          - alert: KubePodCrashLooping
+            expr: max_over_time(kube_pod_container_status_waiting_reason{job="kube-state-metrics", reason="CrashLoopBackOff"}[5m]) >= 1
+            for: 15m
+            labels:
+              severity: warning
+            annotations:
+              summary: 'Pod {{ $labels.namespace }}/{{ $labels.pod }} is crash looping'
+              description: 'Container {{ $labels.container }} of pod {{ $labels.namespace }}/{{ $labels.pod }} is in CrashLoopBackOff.'
+
+          - alert: KubeNodeNotReady
+            expr: kube_node_status_condition{job="kube-state-metrics", condition="Ready", status="true"} == 0
+            for: 15m
+            labels:
+              severity: warning
+            annotations:
+              summary: 'Node {{ $labels.node }} is not ready'
+              description: 'Node {{ $labels.node }} has been unready for more than 15 minutes.'
+
+  # Recording rules required by the dashboards in GrafanaMonitoringDashboard/
+  # (kubernetes-mixin / node-mixin naming).
+  recording.rules.yml: |-
+    groups:
+      - name: k8s.rules
+        rules:
+          - record: "node_namespace_pod:kube_pod_info:"
+            expr: topk by (namespace, pod) (1, max by (node, namespace, pod) (kube_pod_info{job="kube-state-metrics", node!=""}))
+          - record: node_namespace_pod_container:container_cpu_usage_seconds_total:sum_rate
+            expr: sum by (namespace, pod, container) (rate(container_cpu_usage_seconds_total{job="kubelet", metrics_path="/metrics/cadvisor", image!=""}[5m])) * on (namespace, pod) group_left(node) topk by (namespace, pod) (1, max by (namespace, pod, node) (kube_pod_info{node!=""}))
+          - record: node_namespace_pod_container:container_memory_working_set_bytes
+            expr: container_memory_working_set_bytes{job="kubelet", metrics_path="/metrics/cadvisor", image!=""} * on (namespace, pod) group_left(node) topk by (namespace, pod) (1, max by (namespace, pod, node) (kube_pod_info{node!=""}))
+          - record: node_namespace_pod_container:container_memory_rss
+            expr: container_memory_rss{job="kubelet", metrics_path="/metrics/cadvisor", image!=""} * on (namespace, pod) group_left(node) topk by (namespace, pod) (1, max by (namespace, pod, node) (kube_pod_info{node!=""}))
+          - record: node_namespace_pod_container:container_memory_cache
+            expr: container_memory_cache{job="kubelet", metrics_path="/metrics/cadvisor", image!=""} * on (namespace, pod) group_left(node) topk by (namespace, pod) (1, max by (namespace, pod, node) (kube_pod_info{node!=""}))
+          - record: node_namespace_pod_container:container_memory_swap
+            expr: container_memory_swap{job="kubelet", metrics_path="/metrics/cadvisor", image!=""} * on (namespace, pod) group_left(node) topk by (namespace, pod) (1, max by (namespace, pod, node) (kube_pod_info{node!=""}))
+          - record: namespace_workload_pod:kube_pod_owner:relabel
+            expr: |-
+              max by (namespace, workload, pod) (
+                label_replace(
+                  label_replace(kube_pod_owner{job="kube-state-metrics", owner_kind="ReplicaSet"}, "replicaset", "$1", "owner_name", "(.*)")
+                  * on (replicaset, namespace) group_left(owner_name)
+                  topk by (replicaset, namespace) (1, max by (replicaset, namespace, owner_name) (kube_replicaset_owner{job="kube-state-metrics"})),
+                  "workload", "$1", "owner_name", "(.*)"
+                )
+              )
+            labels:
+              workload_type: deployment
+          - record: namespace_workload_pod:kube_pod_owner:relabel
+            expr: max by (namespace, workload, pod) (label_replace(kube_pod_owner{job="kube-state-metrics", owner_kind="DaemonSet"}, "workload", "$1", "owner_name", "(.*)"))
+            labels:
+              workload_type: daemonset
+          - record: namespace_workload_pod:kube_pod_owner:relabel
+            expr: max by (namespace, workload, pod) (label_replace(kube_pod_owner{job="kube-state-metrics", owner_kind="StatefulSet"}, "workload", "$1", "owner_name", "(.*)"))
+            labels:
+              workload_type: statefulset
+
+      - name: node-exporter.rules
+        rules:
+          - record: instance:node_num_cpu:sum
+            expr: count without (cpu, mode) (node_cpu_seconds_total{job="node-exporter", mode="idle"})
+          - record: instance:node_cpu_utilisation:rate1m
+            expr: 1 - avg without (cpu) (sum without (mode) (rate(node_cpu_seconds_total{job="node-exporter", mode=~"idle|iowait|steal"}[1m])))
+          - record: instance:node_load1_per_cpu:ratio
+            expr: node_load1{job="node-exporter"} / instance:node_num_cpu:sum{job="node-exporter"}
+          - record: instance:node_memory_utilisation:ratio
+            expr: 1 - (node_memory_MemAvailable_bytes{job="node-exporter"} / node_memory_MemTotal_bytes{job="node-exporter"})
+          - record: instance:node_vmstat_pgmajfault:rate1m
+            expr: rate(node_vmstat_pgmajfault{job="node-exporter"}[1m])
+          - record: instance_device:node_disk_io_time_seconds:rate1m
+            expr: rate(node_disk_io_time_seconds_total{job="node-exporter", device=~"(/dev/)?(mmcblk.p.+|nvme.+|rbd.+|sd.+|vd.+|xvd.+|dm-.+|md.+|dasd.+)"}[1m])
+          - record: instance_device:node_disk_io_time_weighted_seconds:rate1m
+            expr: rate(node_disk_io_time_weighted_seconds_total{job="node-exporter", device=~"(/dev/)?(mmcblk.p.+|nvme.+|rbd.+|sd.+|vd.+|xvd.+|dm-.+|md.+|dasd.+)"}[1m])
+          - record: instance:node_network_receive_bytes_excluding_lo:rate1m
+            expr: sum without (device) (rate(node_network_receive_bytes_total{job="node-exporter", device!="lo"}[1m]))
+          - record: instance:node_network_transmit_bytes_excluding_lo:rate1m
+            expr: sum without (device) (rate(node_network_transmit_bytes_total{job="node-exporter", device!="lo"}[1m]))
+          - record: instance:node_network_receive_drop_excluding_lo:rate1m
+            expr: sum without (device) (rate(node_network_receive_drop_total{job="node-exporter", device!="lo"}[1m]))
+          - record: instance:node_network_transmit_drop_excluding_lo:rate1m
+            expr: sum without (device) (rate(node_network_transmit_drop_total{job="node-exporter", device!="lo"}[1m]))
+
+      - name: node.rules
+        rules:
+          # "Kubernetes / Compute Resources / Cluster" memory utilisation
+          - record: :node_memory_MemAvailable_bytes:sum
+            expr: |-
+              sum by (cluster) (
+                node_memory_MemAvailable_bytes{job="node-exporter"}
+                or
+                (
+                  node_memory_Buffers_bytes{job="node-exporter"}
+                  + node_memory_Cached_bytes{job="node-exporter"}
+                  + node_memory_MemFree_bytes{job="node-exporter"}
+                  + node_memory_Slab_bytes{job="node-exporter"}
+                )
+              )
+
+      # API server SLO rules used by the "Kubernetes / API server" dashboard,
+      # taken from kubernetes-mixin (kube-prometheus main,
+      # kubernetesControlPlane-prometheusRule.yaml). Read = LIST|GET,
+      # write = POST|PUT|PATCH|DELETE; latency targets 1s (resource scope),
+      # 5s (namespace), 30s (cluster).
+      - name: kube-apiserver-availability.rules
+        interval: 3m
+        rules:
+          - record: code_verb:apiserver_request_total:increase1h
+            expr: sum by (cluster, code, verb) (increase(apiserver_request_total{job="apiserver", verb=~"LIST|GET|POST|PUT|PATCH|DELETE", code=~"[2-5].."}[1h]))
+          - record: code_verb:apiserver_request_total:increase30d
+            expr: avg_over_time(code_verb:apiserver_request_total:increase1h[30d]) * 24 * 30
+          - record: code:apiserver_request_total:increase30d
+            expr: sum by (cluster, code) (code_verb:apiserver_request_total:increase30d{verb=~"LIST|GET"})
+            labels:
+              verb: read
+          - record: code:apiserver_request_total:increase30d
+            expr: sum by (cluster, code) (code_verb:apiserver_request_total:increase30d{verb=~"POST|PUT|PATCH|DELETE"})
+            labels:
+              verb: write
+          - record: cluster_verb_scope_le:apiserver_request_sli_duration_seconds_bucket:increase1h
+            expr: sum by (cluster, verb, scope, le) (increase(apiserver_request_sli_duration_seconds_bucket{job="apiserver"}[1h]))
+          - record: cluster_verb_scope_le:apiserver_request_sli_duration_seconds_bucket:increase30d
+            expr: sum by (cluster, verb, scope, le) (avg_over_time(cluster_verb_scope_le:apiserver_request_sli_duration_seconds_bucket:increase1h[30d]) * 24 * 30)
+          - record: cluster_verb_scope:apiserver_request_sli_duration_seconds_count:increase1h
+            expr: sum by (cluster, verb, scope) (cluster_verb_scope_le:apiserver_request_sli_duration_seconds_bucket:increase1h{le="+Inf"})
+          - record: cluster_verb_scope:apiserver_request_sli_duration_seconds_count:increase30d
+            expr: sum by (cluster, verb, scope) (cluster_verb_scope_le:apiserver_request_sli_duration_seconds_bucket:increase30d{le="+Inf"})
+          - record: apiserver_request:availability30d
+            expr: |-
+              1 - (
+                (
+                  # write too slow
+                  sum by (cluster) (cluster_verb_scope:apiserver_request_sli_duration_seconds_count:increase30d{verb=~"POST|PUT|PATCH|DELETE"})
+                  -
+                  sum by (cluster) (cluster_verb_scope_le:apiserver_request_sli_duration_seconds_bucket:increase30d{verb=~"POST|PUT|PATCH|DELETE", le=~"1(\\.0)?"} or vector(0))
+                ) +
+                (
+                  # read too slow
+                  sum by (cluster) (cluster_verb_scope:apiserver_request_sli_duration_seconds_count:increase30d{verb=~"LIST|GET"})
+                  -
+                  (
+                    sum by (cluster) (cluster_verb_scope_le:apiserver_request_sli_duration_seconds_bucket:increase30d{verb=~"LIST|GET", scope=~"resource|", le=~"1(\\.0)?"} or vector(0))
+                    +
+                    sum by (cluster) (cluster_verb_scope_le:apiserver_request_sli_duration_seconds_bucket:increase30d{verb=~"LIST|GET", scope="namespace", le=~"5(\\.0)?"} or vector(0))
+                    +
+                    sum by (cluster) (cluster_verb_scope_le:apiserver_request_sli_duration_seconds_bucket:increase30d{verb=~"LIST|GET", scope="cluster", le=~"30(\\.0)?"} or vector(0))
+                  )
+                ) +
+                # errors
+                sum by (cluster) (code:apiserver_request_total:increase30d{code=~"5.."} or vector(0))
+              )
+              /
+              sum by (cluster) (code:apiserver_request_total:increase30d)
+            labels:
+              verb: all
+          - record: apiserver_request:availability30d
+            expr: |-
+              1 - (
+                sum by (cluster) (cluster_verb_scope:apiserver_request_sli_duration_seconds_count:increase30d{verb=~"LIST|GET"})
+                -
+                (
+                  # too slow
+                  sum by (cluster) (cluster_verb_scope_le:apiserver_request_sli_duration_seconds_bucket:increase30d{verb=~"LIST|GET", scope=~"resource|", le=~"1(\\.0)?"} or vector(0))
+                  +
+                  sum by (cluster) (cluster_verb_scope_le:apiserver_request_sli_duration_seconds_bucket:increase30d{verb=~"LIST|GET", scope="namespace", le=~"5(\\.0)?"} or vector(0))
+                  +
+                  sum by (cluster) (cluster_verb_scope_le:apiserver_request_sli_duration_seconds_bucket:increase30d{verb=~"LIST|GET", scope="cluster", le=~"30(\\.0)?"} or vector(0))
+                )
+                +
+                # errors
+                sum by (cluster) (code:apiserver_request_total:increase30d{verb="read", code=~"5.."} or vector(0))
+              )
+              /
+              sum by (cluster) (code:apiserver_request_total:increase30d{verb="read"})
+            labels:
+              verb: read
+          - record: apiserver_request:availability30d
+            expr: |-
+              1 - (
+                (
+                  # too slow
+                  sum by (cluster) (cluster_verb_scope:apiserver_request_sli_duration_seconds_count:increase30d{verb=~"POST|PUT|PATCH|DELETE"})
+                  -
+                  sum by (cluster) (cluster_verb_scope_le:apiserver_request_sli_duration_seconds_bucket:increase30d{verb=~"POST|PUT|PATCH|DELETE", le=~"1(\\.0)?"} or vector(0))
+                )
+                +
+                # errors
+                sum by (cluster) (code:apiserver_request_total:increase30d{verb="write", code=~"5.."} or vector(0))
+              )
+              /
+              sum by (cluster) (code:apiserver_request_total:increase30d{verb="write"})
+            labels:
+              verb: write
+          - record: code_resource:apiserver_request_total:rate5m
+            expr: sum by (cluster, code, resource) (rate(apiserver_request_total{job="apiserver", verb=~"LIST|GET"}[5m]))
+            labels:
+              verb: read
+          - record: code_resource:apiserver_request_total:rate5m
+            expr: sum by (cluster, code, resource) (rate(apiserver_request_total{job="apiserver", verb=~"POST|PUT|PATCH|DELETE"}[5m]))
+            labels:
+              verb: write
+
+      - name: kube-apiserver-histogram.rules
+        rules:
+          - record: cluster_quantile:apiserver_request_sli_duration_seconds:histogram_quantile
+            expr: histogram_quantile(0.99, sum by (cluster, le, resource) (rate(apiserver_request_sli_duration_seconds_bucket{job="apiserver", verb=~"LIST|GET", subresource!~"proxy|attach|log|exec|portforward"}[5m]))) > 0
+            labels:
+              quantile: "0.99"
+              verb: read
+          - record: cluster_quantile:apiserver_request_sli_duration_seconds:histogram_quantile
+            expr: histogram_quantile(0.99, sum by (cluster, le, resource) (rate(apiserver_request_sli_duration_seconds_bucket{job="apiserver", verb=~"POST|PUT|PATCH|DELETE", subresource!~"proxy|attach|log|exec|portforward"}[5m]))) > 0
+            labels:
+              quantile: "0.99"
+              verb: write

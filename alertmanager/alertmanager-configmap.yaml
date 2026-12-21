@@ -1,38 +1,36 @@
+---
 apiVersion: v1
 kind: ConfigMap
 metadata:
   name: alertmanager-config
   namespace: monitoring
   labels:
-    app.component: monitoring
-    app.name: alertmanager
+    app.kubernetes.io/name: alertmanager
 data:
+  # Replace the placeholder addresses/host below with your own values.
+  # The SMTP password is read from the optional Secret "alertmanager-smtp"
+  # (key: password); see README.md. Never commit real credentials.
   alertmanager.yml: |
     global:
-      resolve_timeout: 1m
+      resolve_timeout: 5m
 
     route:
       group_by: ['alertname']
-      group_interval: 15m
       group_wait: 30s
+      # Wait this long before sending a batch of new alerts for a group that
+      # already sent a notification.
+      group_interval: 15m
+      # Re-send a notification for a still-firing alert after this long.
+      repeat_interval: 3h
       receiver: email_alert
-      repeat_interval: 30m
 
     receivers:
-    - name: email_alert
-      email_configs:
-      - to: 'to@gmail.com'
-        from: 'from@gmail.com'
-        smarthost: 'smtp.gmail.com:587'
-        auth_username: 'auth'
-        auth_password: 'password'
-
-
-  # When the first notification was sent, wait 'group_interval' to send a batch
-  # of new alerts that started firing for that group.
-  #group_interval: 5m
-
-  # If an alert has successfully been sent, wait 'repeat_interval' to
-  # resend them.
-  #repeat_interval: 3h 
-
+      - name: email_alert
+        email_configs:
+          - to: 'alerts@example.com'
+            from: 'alertmanager@example.com'
+            smarthost: 'smtp.example.com:587'
+            auth_username: 'alertmanager@example.com'
+            auth_password_file: /etc/alertmanager/secrets/password
+            require_tls: true
+            send_resolved: true

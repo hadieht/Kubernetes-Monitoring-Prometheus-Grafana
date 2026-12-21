@@ -1,0 +1,88 @@
+---
+# Deploy everything with:
+#   kubectl apply --server-side -k .
+# (server-side apply avoids the 256 KiB last-applied annotation limit that the
+# large dashboard ConfigMaps would hit with client-side apply)
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+namespace: monitoring
+
+labels:
+  - pairs:
+      app.kubernetes.io/part-of: k8s-monitoring
+    includeSelectors: false
+
+resources:
+  - namespace.yaml
+  - kubestate
+  - prometheus
+  - alertmanager
+  - grafana
+
+# Dashboards from GrafanaMonitoringDashboard/ are packed into several
+# ConfigMaps (a ConfigMap is limited to 1 MiB). ConfigMap keys may not contain
+# spaces, hence the explicit key=path form.
+generatorOptions:
+  labels:
+    grafana_dashboard: "1"
+
+configMapGenerator:
+  - name: grafana-dashboards-compute-a
+    files:
+      - k8s-resources-cluster.json=GrafanaMonitoringDashboard/Kubernetes-Compute Resources -Cluster.json
+      - k8s-resources-namespace-pods.json=GrafanaMonitoringDashboard/Kubernetes - Compute Resources - Namespace (Pods).json
+      - k8s-resources-namespace-workloads.json=GrafanaMonitoringDashboard/Kubernetes Compute Resources  Namespace (Workloads).json
+  - name: grafana-dashboards-compute-b
+    files:
+      - k8s-resources-node-pods.json=GrafanaMonitoringDashboard/Kubernetes-Compute Resources- Node (Pods) .json
+      - k8s-resources-pod.json=GrafanaMonitoringDashboard/Kubernetes - Compute Resources - Pod.json
+      - k8s-resources-workload.json=GrafanaMonitoringDashboard/Kubernetes - Compute Resources - Workload.json
+  - name: grafana-dashboards-networking
+    files:
+      - k8s-networking-cluster.json=GrafanaMonitoringDashboard/Kubernetes - Networking- Cluster.json
+      - k8s-networking-namespace-pods.json=GrafanaMonitoringDashboard/Kubernetes- Networking -Namespace (Pods).json
+      - k8s-networking-namespace-workload.json=GrafanaMonitoringDashboard/Kubernetes - Networking - Namespace (Workload).json
+      - k8s-networking-pod.json=GrafanaMonitoringDashboard/Kubernetes - Networking - Pod.json
+      - k8s-networking-workload.json=GrafanaMonitoringDashboard/Kubernetes -Networking -Workload.json
+  - name: grafana-dashboards-control-plane
+    files:
+      - k8s-apiserver.json=GrafanaMonitoringDashboard/Kubernetes-API server.json
+      - k8s-controller-manager.json=GrafanaMonitoringDashboard/Kubernetes- Controller Manager.json
+      - k8s-scheduler.json=GrafanaMonitoringDashboard/Kubernetes -Scheduler.json
+      - k8s-proxy.json=GrafanaMonitoringDashboard/Kubernetes - Proxy.json
+      - coredns.json=GrafanaMonitoringDashboard/CoreDNS.json
+  - name: grafana-dashboards-workloads
+    files:
+      - k8s-kubelet.json=GrafanaMonitoringDashboard/Kubernetes- Kubelet.json
+      - k8s-persistent-volumes.json=GrafanaMonitoringDashboard/Kubernetes - Persistent Volumes.json
+      - k8s-statefulsets.json=GrafanaMonitoringDashboard/Kubernetes - StatefulSets.json
+  - name: grafana-dashboards-nodes
+    files:
+      - nodes.json=GrafanaMonitoringDashboard/Nodes.json
+      - use-method-cluster.json=GrafanaMonitoringDashboard/USE Method -Cluster .json
+      - use-method-node.json=GrafanaMonitoringDashboard/USE Method - Node.json
+      - prometheus-overview.json=GrafanaMonitoringDashboard/Prometheus Overview.json
+  - name: grafana-dashboards-apps
+    files:
+      - vernemq-node-metrics.json=GrafanaMonitoringDashboard/VerneMQ Node Metrics.json
+  # Restored pre-modernization dashboards (ported to current metric names).
+  - name: grafana-dashboards-restored
+    files:
+      - restored-capacity-planning.json=GrafanaMonitoringDashboard/Kubernetes - Capacity Planning.json
+      - restored-cluster-health.json=GrafanaMonitoringDashboard/Kubernetes - Cluster Health.json
+      - restored-deployments.json=GrafanaMonitoringDashboard/Kubernetes - Deployments.json
+      - restored-all-nodes.json=GrafanaMonitoringDashboard/Kubernetes - All Nodes.json
+      - restored-cluster-all.json=GrafanaMonitoringDashboard/Kubernetes - Cluster (All).json
+      - restored-pod-and-cluster.json=GrafanaMonitoringDashboard/Kubernetes - Pod and Cluster Monitoring.json
+      - restored-resource-requests.json=GrafanaMonitoringDashboard/Kubernetes - Resource Requests.json
+      - restored-pods.json=GrafanaMonitoringDashboard/Kubernetes - Pods.json
+  - name: grafana-dashboards-health
+    files:
+      - alertmanager-overview.json=GrafanaMonitoringDashboard/Alertmanager - Overview.json
+      - prometheus-tsdb-scrape-health.json=GrafanaMonitoringDashboard/Prometheus - TSDB and Scrape Health.json
+      - grafana-self-monitoring.json=GrafanaMonitoringDashboard/Grafana - Self-Monitoring.json
+      - k8s-workloads-health.json=GrafanaMonitoringDashboard/Kubernetes - Workloads Health.json
+      - k8s-pod-container-health.json=GrafanaMonitoringDashboard/Kubernetes - Pod and Container Health.json
+      - k8s-capacity-requests-limits.json=GrafanaMonitoringDashboard/Kubernetes - Capacity Requests vs Limits.json
+      - node-exporter-node-detail.json=GrafanaMonitoringDashboard/Node Exporter - Node Detail.json

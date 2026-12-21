@@ -161,14 +161,14 @@
       "steppedLine": false,
       "targets": [
         {
-          "expr": "sum(rate(scheduler_e2e_scheduling_duration_seconds_count{job=\"kube-scheduler\", instance=~\"$instance\"}[5m])) by (instance)",
+          "expr": "sum(rate(scheduler_scheduling_attempt_duration_seconds_count{job=\"kube-scheduler\", instance=~\"$instance\"}[5m])) by (instance)",
           "format": "time_series",
           "intervalFactor": 2,
-          "legendFormat": "{{instance}} e2e",
+          "legendFormat": "{{instance}} scheduling attempt",
           "refId": "A"
         },
         {
-          "expr": "sum(rate(scheduler_binding_duration_seconds_count{job=\"kube-scheduler\", instance=~\"$instance\"}[5m])) by (instance)",
+          "expr": "sum(rate(scheduler_framework_extension_point_duration_seconds_count{extension_point=\"Bind\", job=\"kube-scheduler\", instance=~\"$instance\"}[5m])) by (instance)",
           "format": "time_series",
           "intervalFactor": 2,
           "legendFormat": "{{instance}} binding",
@@ -182,10 +182,10 @@
           "refId": "C"
         },
         {
-          "expr": "sum(rate(scheduler_volume_scheduling_duration_seconds_count{job=\"kube-scheduler\", instance=~\"$instance\"}[5m])) by (instance)",
+          "expr": "sum(rate(scheduler_framework_extension_point_duration_seconds_count{extension_point=\"PreBind\", job=\"kube-scheduler\", instance=~\"$instance\"}[5m])) by (instance)",
           "format": "time_series",
           "intervalFactor": 2,
-          "legendFormat": "{{instance}} volume",
+          "legendFormat": "{{instance}} prebind (volume binding)",
           "refId": "D"
         }
       ],
@@ -282,14 +282,14 @@
       "steppedLine": false,
       "targets": [
         {
-          "expr": "histogram_quantile(0.99, sum(rate(scheduler_e2e_scheduling_duration_seconds_bucket{job=\"kube-scheduler\",instance=~\"$instance\"}[5m])) by (instance, le))",
+          "expr": "histogram_quantile(0.99, sum(rate(scheduler_scheduling_attempt_duration_seconds_bucket{job=\"kube-scheduler\",instance=~\"$instance\"}[5m])) by (instance, le))",
           "format": "time_series",
           "intervalFactor": 2,
-          "legendFormat": "{{instance}} e2e",
+          "legendFormat": "{{instance}} scheduling attempt",
           "refId": "A"
         },
         {
-          "expr": "histogram_quantile(0.99, sum(rate(scheduler_binding_duration_seconds_bucket{job=\"kube-scheduler\",instance=~\"$instance\"}[5m])) by (instance, le))",
+          "expr": "histogram_quantile(0.99, sum(rate(scheduler_framework_extension_point_duration_seconds_bucket{extension_point=\"Bind\", job=\"kube-scheduler\",instance=~\"$instance\"}[5m])) by (instance, le))",
           "format": "time_series",
           "intervalFactor": 2,
           "legendFormat": "{{instance}} binding",
@@ -303,10 +303,10 @@
           "refId": "C"
         },
         {
-          "expr": "histogram_quantile(0.99, sum(rate(scheduler_volume_scheduling_duration_seconds_bucket{job=\"kube-scheduler\",instance=~\"$instance\"}[5m])) by (instance, le))",
+          "expr": "histogram_quantile(0.99, sum(rate(scheduler_framework_extension_point_duration_seconds_bucket{extension_point=\"PreBind\", job=\"kube-scheduler\",instance=~\"$instance\"}[5m])) by (instance, le))",
           "format": "time_series",
           "intervalFactor": 2,
-          "legendFormat": "{{instance}} volume",
+          "legendFormat": "{{instance}} prebind (volume binding)",
           "refId": "D"
         }
       ],
